@@ -1,0 +1,996 @@
+/* 8. TRANSICIONES GLOBALES DE LEAFLET
+   ========================================= */
+path.leaflet-interactive {
+  transition: fill-opacity 0.6s ease-in-out, stroke-opacity 0.6s ease-in-out, opacity 0.6s ease-in-out !important;
+}
+
+/* =========================================
+   9. CONTROL DE CAPAS (MODO OSCURO)
+   ========================================= */
+.leaflet-control-layers {
+  background: rgba(30, 30, 30, 0.95) !important;
+  border: 1px solid #555 !important;
+  border-radius: 8px !important;
+  color: #eee !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Invertir el color del icono (que por defecto es negro) para que sea blanco */
+.leaflet-control-layers-toggle {
+  filter: invert(1) brightness(1.5);
+}
+
+.leaflet-control-layers-expanded {
+  padding: 10px !important;
+  font-family: "Noto Sans", sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* Color de los botones circulares (radio buttons) */
+.leaflet-control-layers label {
+  cursor: pointer;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =========================================
+   10. CONTROL DE FUENTE Y RESUMEN DINÁMICO
+   ========================================= */
+
+/* Estilo para el párrafo resumen (Ej: Alemania, mayor intercambio...) */
+.dynamic-summary-box {
+  margin-top: 15px;
+  margin-bottom: 5px;
+  padding: 10px;
+  border-left: 4px solid #00a2ff;
+  /* El toque "neón" azul */
+  background: rgba(0, 162, 255, 0.1);
+  /* Fondo sutil azulado */
+  font-size: 12px;
+  color: #ddd;
+  border-radius: 0 4px 4px 0;
+  line-height: 1.4;
+  display: none;
+  /* Inicia oculto, JS lo enciende cuando haya texto */
+}
+
+/* Custom Leaflet Controls Layout */
+.leaflet-bottom.leaflet-right {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  position: absolute;
+  bottom: 75px !important;
+  right: 170px !important;
+  pointer-events: none;
+}
+
+.leaflet-bottom.leaflet-right .leaflet-control {
+  pointer-events: auto;
+}
+
+/* 1. Zoom en la parte superior del grupo inferior derecho */
+.leaflet-control-zoom {
+  order: 1;
+  margin-bottom: 0px !important;
+  margin-right: 0px !important;
+}
+
+/* Custom Zoom Buttons & Layers Control */
+.leaflet-control-zoom a,
+.leaflet-control-layers,
+.leaflet-control-layers-expanded {
+  background-color: #000 !important;
+  color: #00e5ff !important;
+  border: 1px solid #00e5ff !important;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.4) !important;
+  border-radius: 4px !important;
+}
+
+.leaflet-control-zoom a:hover,
+.leaflet-control-layers:hover {
+  background-color: #222 !important;
+  color: #00e5ff !important;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.8) !important;
+}
+
+/* Rediseño de botones de dibujo Geoman (transparentes con borde neon) */
+.leaflet-buttons-control-button {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: brightness(0)
+          drop-shadow(1px 0 0 #00e5ff) drop-shadow(-1px 0 0 #00e5ff) drop-shadow(0 1px 0 #00e5ff) drop-shadow(0 -1px 0 #00e5ff) !important;
+  transition: filter 0.2s ease-in-out;
+}
+
+.leaflet-buttons-control-button:hover {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  filter: brightness(0)
+          drop-shadow(1px 0 0 #00e5ff) drop-shadow(-1px 0 0 #00e5ff) drop-shadow(0 1px 0 #00e5ff) drop-shadow(0 -1px 0 #00e5ff)
+          drop-shadow(0 0 4px #00e5ff) !important;
+}
+
+/* Control de visibilidad condicional según escala activa en body — antes
+   solo Municipal; ahora también Estatal y Metropolitana (herramienta de
+   dibujo participativa habilitada en las 3, sin importar el Tipo de
+   Análisis elegido dentro de cada una). */
+body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leaflet-pm-toolbar,
+body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leaflet-buttons-control-button {
+  display: none !important;
+}
+
+/* Layers icon coloring */
+.leaflet-control-layers-toggle {
+  filter: invert(0.8) !important;
+}
+
+.leaflet-control-layers-toggle:hover {
+  filter: invert(1) !important;
+}
+
+/* Remover doble borde de container de geoman */
+.leaflet-pm-toolbar {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Reubicar la barra de dibujo (Geoman) de lado derecho de los "módulos de
+   datos duros" (esferas) y el minimapa, en vez de quedar de su lado
+   izquierdo. #modulos-container vive en right:47.5px y #minimap-container en
+   right:10px — position:fixed la saca del layout en columna que impone
+   ".leaflet-bottom.leaflet-right" (compartido con el control de zoom, que no
+   se toca) y la fija más cerca del borde derecho real que ambos, alineada en
+   altura con las esferas (por encima del minimapa, para no tapar su círculo).
+   Geoman crea DOS toolbars (.leaflet-pm-draw y .leaflet-pm-edit) — con un
+   solo "bottom" para ambos (como se dejó antes) quedaban exactamente
+   encimados uno sobre el otro; se les da un "bottom" distinto para que se
+   apilen sin sobreponerse. */
+.leaflet-pm-toolbar {
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  right: 8px !important;
+  margin: 0 !important;
+}
+.leaflet-pm-toolbar.leaflet-pm-draw {
+  bottom: 244px !important;   /* v0.4.1: 44 px más arriba, como las esferas, para dejar sitio a los botones Monografía e Infografía */
+}
+.leaflet-pm-toolbar.leaflet-pm-edit {
+  bottom: 379px !important;
+}
+
+/* 2. Recuadro de fuentes - Se mueve al menu izquierdo */
+.fuente-control {
+  background: rgba(30, 30, 30, 0.9);
+  color: #ccc;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: "Noto Sans", sans-serif;
+  font-style: italic;
+  border: 1px solid #555;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  max-width: 100%;
+}
+
+/* 3. Atribución de Leaflet (Fuente mapa base) */
+.leaflet-control-attribution {
+  position: fixed !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  background: rgba(30, 30, 30, 0.7) !important;
+  color: #aaa !important;
+  border-radius: 4px 0 0 0 !important;
+  padding: 2px 5px !important;
+  font-size: 10px !important;
+}
+
+/* =========================================
+   PORTADA DE INICIO (SPLASH SCREEN)
+   ========================================= */
+#splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  /* v0.4.0: fondo oscuro para que el límite nacional «encendido» de la portada 3D se vea; el respaldo de
+     partículas (.splash-sin-3d, más abajo) conserva el fondo blanco de antes. */
+  background: radial-gradient(ellipse at 50% 45%, #0f2238 0%, #08111d 55%, #03070d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease-out;
+  overflow: hidden;
+}
+
+#splash-canvas {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.splash-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.splash-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 900px;
+  padding: 35px 40px;
+  color: #fff;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.286);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+  animation: splashFadeInUp 1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  pointer-events: auto;
+}
+
+@keyframes splashFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.splash-logos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.splash-logo {
+  height: 100px;
+  width: auto;
+  filter: drop-shadow(0px 2px 4px rgba(255, 255, 255, 0.2));
+}
+
+.splash-title {
+  font-size: 38px;
+  font-weight: 800;
+  color: #fff;
+  text-transform: uppercase;
+  margin-bottom: 25px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  line-height: 1.3;
+}
+
+.splash-mission {
+  font-size: 16px;
+  color: #fff;
+  line-height: 1.7;
+  margin-bottom: 30px;
+  text-align: center;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.splash-cards {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+  height: 220px;
+  /* Suficiente altura para el contenido expandido */
+  width: 100%;
+}
+
+.splash-card {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  transition: flex 0.6s cubic-bezier(0.25, 1, 0.5, 1), background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.splash-card:hover {
+  flex: 3;
+  background: rgba(10, 10, 10, 0.7);
+  border-color: #00e5ff;
+  box-shadow: 0 10px 30px rgba(0, 229, 255, 0.3);
+}
+
+.splash-card h4 {
+  margin: 0;
+  font-size: 13px;
+  color: #00e5ff;
+  transition: transform 0.4s ease, margin 0.4s ease, font-size 0.4s ease;
+  white-space: nowrap;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.splash-card:hover h4 {
+  margin-bottom: 5px;
+  font-size: 15px;
+  white-space: normal;
+  transform: scale(1.05);
+}
+
+.splash-card h3 {
+  margin: 5px 0 0 0;
+  font-size: 11px;
+  color: #fff;
+  transition: all 0.4s ease;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.splash-card:hover h3 {
+  font-size: 13px;
+  margin-bottom: 10px;
+  white-space: normal;
+}
+
+.card-question,
+.card-value {
+  opacity: 0;
+  max-height: 0;
+  margin: 0;
+  transform: translateY(15px);
+  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.splash-card:hover .card-question {
+  opacity: 1;
+  max-height: 80px;
+  margin-bottom: 10px;
+  transform: translateY(0);
+}
+
+.splash-card:hover .card-value {
+  opacity: 1;
+  max-height: 400px;
+  overflow-y: auto;
+  transform: translateY(0);
+}
+
+.card-question {
+  font-size: 11px;
+  font-style: italic;
+  color: #fff;
+  text-align: center;
+}
+
+.card-value {
+  font-size: 10px;
+  color: #ccc;
+  line-height: 1.5;
+  text-align: justify;
+  overflow-x: hidden;
+  padding-right: 5px;
+}
+
+.card-value::-webkit-scrollbar {
+  width: 4px;
+}
+
+.card-value::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.card-value::-webkit-scrollbar-thumb {
+  background: #00e5ff;
+  border-radius: 4px;
+}
+
+.card-value::-webkit-scrollbar-thumb:hover {
+  background: #00b3cc;
+}
+
+.card-value strong {
+  color: #fff;
+}
+
+.splash-btn {
+  background: #a50f15;
+  /* Usar el rojo tinto de la paleta unam */
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 15px 45px;
+  border: 1px solid #ff4d4d;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(165, 15, 21, 0.6);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+}
+
+.splash-btn:hover {
+  background: #d32f2f;
+  border-color: #fff;
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(211, 47, 47, 0.8);
+}
+
+/* =========================================
+   PANEL DERECHO (DIAGRAMAS)
+   ========================================= */
+/* --- (Estilos del right-sidebar eliminados, paneles reposicionados a la izquierda) --- */
+
+/* MARCO LEGAL TREE */
+.marco-legal-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 5px;
+}
+
+.legal-card {
+  display: block;
+  text-decoration: none;
+  background: rgba(30, 30, 30, 0.6);
+  border-left: 4px solid #444;
+  padding: 10px;
+  border-radius: 4px;
+  color: #ccc;
+  font-size: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  opacity: 0;
+  transform: translateY(-10px);
+  animation: fadeInDown 0.5s forwards;
+  cursor: pointer;
+}
+
+.legal-card.level-mundial {
+  border-left-color: #9c27b0;
+}
+
+.legal-card.level-nacional {
+  border-left-color: #2196f3;
+}
+
+.legal-card.level-estatal {
+  border-left-color: #ffeb3b;
+}
+
+.legal-card.level-municipal {
+  border-left-color: #ff3333;
+}
+
+.legal-card:hover {
+  background: rgba(50, 50, 50, 0.8);
+  color: #fff;
+}
+
+
+@keyframes fadeInDown {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* PENTA-HELICE DIAGRAM */
+.penta-helix-container {
+  position: relative;
+  width: 100%;
+  height: 290px; /* Incrementado para dar más holgura vertical */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.penta-center {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  border-radius: 50%;
+  border-radius: 50%;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+  z-index: 1;
+}
+
+.penta-node {
+  position: absolute;
+  width: 44px; /* Circulo más pequeño */
+  height: 44px; /* Circulo más pequeño */
+  background: rgba(20, 20, 20, 0.9);
+  border: 2px solid #555;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #aaa;
+  font-size: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  z-index: 2;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+
+.penta-node:hover {
+  border-color: #00e5ff;
+  color: #fff;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+  z-index: 3;
+}
+
+.penta-node i {
+  font-size: 18px; /* Icono más pequeño */
+}
+
+.penta-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #bbb;
+  width: max-content;
+  text-align: center;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.penta-node:hover .penta-label {
+  color: #fff;
+}
+
+
+/* Tooltip on hover for penta-nodes */
+.penta-node .penta-tooltip {
+  visibility: hidden;
+  position: absolute;
+  bottom: 60px;
+  background: rgba(10, 10, 10, 0.95);
+  color: #fff;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #00e5ff;
+  width: 140px;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.penta-node:hover .penta-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Node Positioning (Coordenadas de Pentágono Regular con centro 50%, 50%) */
+.node-gov {
+  top: 18%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.node-aca {
+  top: 40%;
+  left: 80%;
+  transform: translate(-50%, -50%);
+  border-color: #9c27b0;
+}
+
+.node-pri {
+  top: 76%;
+  left: 68%;
+  transform: translate(-50%, -50%);
+  border-color: #2196f3;
+}
+
+.node-soc {
+  top: 76%;
+  left: 32%;
+  transform: translate(-50%, -50%);
+  border-color: #ffeb3b;
+}
+
+.node-env {
+  top: 40%;
+  left: 20%;
+  transform: translate(-50%, -50%);
+  border-color: #4caf50;
+}
+
+.penta-node.node-gov:hover {
+  border-color: #f44336;
+  box-shadow: 0 0 15px rgba(244, 67, 54, 0.6);
+}
+
+.penta-node.node-aca:hover {
+  border-color: #9c27b0;
+  box-shadow: 0 0 15px rgba(156, 39, 176, 0.6);
+}
+
+.penta-node.node-pri:hover {
+  border-color: #2196f3;
+  box-shadow: 0 0 15px rgba(33, 150, 243, 0.6);
+}
+
+.penta-node.node-soc:hover {
+  border-color: #ffeb3b;
+  box-shadow: 0 0 15px rgba(255, 235, 59, 0.6);
+}
+
+.penta-node.node-env:hover {
+  border-color: #4caf50;
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.6);
+}
+
+/* SVG Lines between nodes and center */
+.penta-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.penta-lines line {
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 1.5;
+  stroke-dasharray: 4;
+}
+
+.top5-marker-pulse {
+  animation: opacityPulse 1.2s infinite alternate;
+}
+
+@keyframes opacityPulse {
+  0% {
+    opacity: 0.5;
+    fill-opacity: 0.5;
+  }
+
+  100% {
+    opacity: 1;
+    fill-opacity: 1;
+  }
+}
+
+/* =========================================
+   10. GALERÍA DE MAPAS BASE (CUSTOM CONTROL)
+   ========================================= */
+.basemap-gallery-container,
+.basemap-gallery-container:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Antes vivía en la esquina superior derecha (posición nativa de Leaflet
+   "topright", junto al control de descarga) — se saca de ese flujo con
+   position:fixed para anclarlo junto a la esquina inferior izquierda del
+   minimapa (#minimap-container: bottom:30px; right:10px; 150x150px, en
+   index.html) en vez de un corner genérico de Leaflet. */
+.basemap-gallery-container {
+  position: fixed !important;
+  bottom: 30px !important;
+  right: 168px !important;
+  top: auto !important;
+  left: auto !important;
+  margin: 0 !important;
+}
+
+/* Se reutiliza el icono nativo de leaflet-control-layers-toggle (el recuadro con líneas) */
+.basemap-toggle-btn,
+.basemap-toggle-btn:hover {
+  width: 64px !important;
+  height: 64px !important;
+  background-color: transparent !important;
+  background-image: url('../img/iconos/layers_icon.png') !important;
+  background-size: 54px 54px !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  filter: drop-shadow(1px 0 0 #00e5ff) drop-shadow(-1px 0 0 #00e5ff) drop-shadow(0 1px 0 #00e5ff) drop-shadow(0 -1px 0 #00e5ff) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.basemap-gallery-panel {
+  display: none;
+  /* Se cambia a grid en JS */
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 8px;
+  position: absolute;
+  /* Antes "top:0" — con el botón en la esquina superior derecha el panel
+     se abría hacia abajo sin problema. Ahora que el botón vive cerca del
+     borde inferior de la pantalla (junto al minimapa), "bottom:0" lo abre
+     hacia ARRIBA para que no quede cortado por el borde de la ventana. */
+  bottom: 0;
+  right: 72px;
+  background: rgba(30, 30, 30, 0.95);
+  border: 1px solid #555;
+  border-radius: 4px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+  width: 160px;
+}
+
+.basemap-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  padding: 4px;
+  transition: all 0.2s;
+  background: #222;
+}
+
+.basemap-item:hover {
+  border-color: #555;
+  background: #333;
+}
+
+.basemap-item.active {
+  border-color: #00e5ff;
+  background: #004080;
+}
+
+.basemap-thumb {
+  width: 60px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 2px;
+  margin-bottom: 5px;
+  border: 1px solid #444;
+}
+
+.basemap-label {
+  font-size: 10px;
+  color: #ddd;
+  text-align: center;
+  font-weight: bold;
+}
+.dynamic-summary-box { text-align: justify; }
+#leyenda-sintesis { text-align: justify; }
+#leyenda-sintesis-fin { text-align: justify; }
+
+@keyframes slideUpModulos {
+    0% { transform: translateY(150px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+.modulo-card.sin-valor { display: none !important; }
+
+#modulos-container.animating .modulo-card {
+    animation: slideUpModulos 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+#modulos-container.animating .modulo-card:nth-child(4) { animation-delay: 0s; }
+#modulos-container.animating .modulo-card:nth-child(3) { animation-delay: 0.1s; }
+#modulos-container.animating .modulo-card:nth-child(2) { animation-delay: 0.2s; }
+#modulos-container.animating .modulo-card:nth-child(1) { animation-delay: 0.3s; }
+
+/* v0.4.0: esferas de datos duros plegables. Arrancan plegadas (solo el botón); el botón las
+   expande y las comprime en todas las escalas. El estado se recuerda mientras dura la sesión. */
+.modulos-toggle {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid #00e5ff;
+    border-radius: 14px;
+    background: rgba(17, 17, 17, 0.88);
+    color: #00e5ff;
+    font: 600 10px 'Noto Sans', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.modulos-toggle:hover,
+.modulos-toggle:focus-visible {
+    background: rgba(0, 60, 80, 0.95);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+    outline: none;
+}
+.modulos-toggle-icono {
+    display: inline-block;
+    font-size: 9px;
+    transition: transform 0.25s ease;
+}
+/* v0.4.1: botones «Monografía» e «Infografía» justo encima del minimapa circular (#minimap-container: bottom 30 px, right 10 px,
+   150 x 150 px). Las esferas de datos duros y la barra de dibujo suben 44 px para no quedar debajo de ellos. */
+.mapa-acciones {
+  position: absolute;
+  right: 5px;
+  bottom: 186px;
+  z-index: 1000;
+  width: 160px;
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.mapa-accion {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 2px;
+  border: 1px solid #00e5ff;
+  border-radius: 14px;
+  background: rgba(17, 17, 17, 0.88);
+  color: #00e5ff;
+  font: 600 9.5px 'Noto Sans', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.mapa-accion:hover,
+.mapa-accion:focus-visible {
+  background: rgba(0, 60, 80, 0.95);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+  outline: none;
+}
+#modulos-container.modulos-plegado .modulo-card { display: none !important; }
+#modulos-container:not(.modulos-plegado) .modulos-toggle-icono { transform: rotate(180deg); }
+
+/* =========================================
+   PORTADA 3D (v0.4.0)
+   Caja compacta al centro sobre la escena 3D de México (portada3d.js).
+   ========================================= */
+#splash-screen.splash-sin-3d { background: #ffffff; }
+#splash-screen.splash-sin-3d #splash-canvas { display: block; }
+
+#splash-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+  pointer-events: none;
+}
+#splash-3d canvas { width: 100% !important; height: 100% !important; display: block; }
+#splash-screen.splash-3d-listo #splash-3d { opacity: 1; }
+
+/* v0.4.1: la caja va en la parte inferior; la escena 3D usa solo el espacio libre de arriba (portada3d.js, reservarCaja), así que
+   ya no se superponen. */
+#splash-screen { align-items: flex-end; }
+
+.splash-content.compacta {
+  box-sizing: border-box;
+  width: min(430px, calc(100vw - 24px));
+  max-width: 430px;
+  margin-bottom: 40px;
+  padding: 16px 20px 18px;
+  background: rgba(6, 12, 24, 0.52);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 229, 255, 0.12);
+  max-height: calc(100vh - 56px - 40px);
+  overflow-y: auto;
+}
+.splash-content.compacta .splash-logos { margin-bottom: 10px; }
+.splash-content.compacta .splash-logo { height: 40px; }
+.splash-content.compacta .splash-logo + .splash-logo,
+.splash-content.compacta a + a .splash-logo { margin-left: 18px !important; }
+.splash-content.compacta .splash-title { font-size: 17px; margin-bottom: 7px; line-height: 1.25; }
+.splash-content.compacta .splash-mission { font-size: 11px; line-height: 1.45; margin-bottom: 11px; }
+.splash-content.compacta .splash-cards { height: 112px; margin-bottom: 12px; gap: 6px; }
+.splash-content.compacta .splash-card { padding: 8px 6px; border-radius: 10px; }
+.splash-content.compacta .splash-card h4 { font-size: 10px; white-space: normal; }
+.splash-content.compacta .splash-card h3 { font-size: 9.5px; white-space: normal; }
+.splash-content.compacta .splash-card:hover h4 { font-size: 11.5px; }
+.splash-content.compacta .splash-card:hover h3 { font-size: 10.5px; margin-bottom: 6px; }
+.splash-content.compacta .card-question { font-size: 9.5px; }
+.splash-content.compacta .card-value { font-size: 9px; line-height: 1.4; }
+.splash-content.compacta .splash-card:hover .card-question { margin-bottom: 6px; max-height: 60px; }
+.splash-content.compacta .splash-btn { font-size: 13px; padding: 8px 30px; }
+
+/* v0.4.1: en pantallas bajas la caja se compacta (la escena 3D usa el espacio que ella libera). */
+@media (max-height: 720px) {
+  .splash-content.compacta { margin-bottom: 30px; padding: 12px 18px 14px; }
+  .splash-content.compacta .splash-logos { margin-bottom: 6px; }
+  .splash-content.compacta .splash-logo { height: 32px; }
+  .splash-content.compacta .splash-title { font-size: 15px; margin-bottom: 5px; }
+  .splash-content.compacta .splash-mission { font-size: 10.5px; line-height: 1.4; margin-bottom: 8px; }
+  .splash-content.compacta .splash-cards { height: 84px; margin-bottom: 9px; }
+}
+@media (max-height: 560px) {
+  .splash-content.compacta .splash-cards { display: none; }
+}
+@media (max-width: 520px) {
+  .splash-content.compacta { margin-bottom: 54px; }   /* la fuente al pie ocupa dos renglones */
+}
+
+/* Insumos que México importa (izquierda) y exporta (derecha): listas junto a la caja. */
+.splash-hud {
+  position: absolute;
+  bottom: 44px;
+  z-index: 2;
+  width: 196px;
+  padding: 12px 14px;
+  color: #e8f1fa;
+  font: 12px/1.35 'Noto Sans', sans-serif;
+  background: rgba(6, 12, 24, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 1.2s ease-out 0.4s;
+  pointer-events: none;
+}
+.splash-hud-izq { left: 24px; }
+.splash-hud-der { right: 24px; }
+.splash-hud:empty { display: none; }
+#splash-screen.splash-3d-listo .splash-hud { opacity: 1; }
+.splash-hud h5 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+.splash-hud ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.splash-hud li { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
+.splash-hud li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.splash-hud p { margin: 0; font-size: 10px; color: #9fb3c8; }
+
+.splash-fuente {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: min(900px, calc(100vw - 24px));
+  margin: 0;
+  text-align: center;
+  font: 10px/1.4 'Noto Sans', sans-serif;
+  color: #9fb3c8;
+  pointer-events: none;
+}
+.splash-fuente:empty { display: none; }
+
+@media (max-width: 1180px) {
+  .splash-hud { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #splash-3d, .splash-hud { transition: none; }
+}
+

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_19_toyota",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 19, "cve_ent": "11", "marca": "Toyota", "marca_norm": "TOYOTA", "centro_nombre": "Parq. Automotriz Toyota", "centro_tipo": "Parque industrial", "centro_tipo_norm": "Parque industrial", "area_ha": 594.3334, "area_ha_calc": 589.4412, "fecha_sat": "2026-08-26", "satelite": "Airbus", "ids_ue": "1762", "marcas_ue": "TOYOTA", "municipios": "Apaseo el Grande", "cvegeo_mun": "11005", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -100.54302, 20.575798 ], [ -100.540517, 20.562362 ], [ -100.533363, 20.561692 ], [ -100.512663, 20.565627 ], [ -100.518117, 20.587392 ], [ -100.54302, 20.575798 ] ] ] ] } }
+]
+}

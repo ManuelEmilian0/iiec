@@ -1,0 +1,59 @@
+/* Manual operativo (visor/js/modulos/manual_operativo.js): pantalla oscurecida con un solo componente encendido. */
+
+.manual-capa {
+    position: fixed; inset: 0; z-index: 10700; overflow: hidden; cursor: pointer;
+    background: transparent;
+}
+
+/* El «foco» es un recuadro transparente cuya sombra enorme oscurece todo lo demás. */
+.manual-foco {
+    position: fixed; z-index: 10701; pointer-events: none; border-radius: 12px;
+    box-shadow: 0 0 0 100vmax rgba(2, 8, 20, 0.80), 0 0 0 2px #00e5ff, 0 0 22px 4px rgba(0, 229, 255, 0.45);
+    transition: left 0.35s ease, top 0.35s ease, width 0.35s ease, height 0.35s ease;
+}
+.manual-foco.manual-foco-sin { box-shadow: 0 0 0 100vmax rgba(2, 8, 20, 0.80); }
+
+.manual-tarjeta {
+    position: fixed; z-index: 10702; box-sizing: border-box; cursor: default;
+    width: min(360px, calc(100vw - 28px));
+    padding: 14px 16px 12px; border-radius: 12px;
+    background: #0f1b30; color: #e2e8f0; font-family: "Noto Sans", sans-serif;
+    border: 1px solid rgba(0, 229, 255, 0.45); box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+    transition: opacity 0.2s ease;
+}
+.manual-tarjeta.manual-oculta { opacity: 0; }
+.manual-cab { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #94a3b8; }
+.manual-n { margin-top: 2px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #00e5ff; font-weight: 700; }
+.manual-titulo { margin: 6px 0 4px; font-size: 16px; font-weight: 700; color: #fff; }
+.manual-texto { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+.manual-pie { display: flex; align-items: center; gap: 8px; }
+.manual-espacio { flex: 1; }
+.manual-pista { margin-top: 8px; font-size: 11px; color: #64748b; text-align: center; }
+
+.manual-sig, .manual-sec, .manual-cta, .manual-ruta {
+    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 18px; padding: 7px 14px;
+}
+.manual-sig { background: #00e5ff; color: #04111f; border: 1px solid #00e5ff; }
+.manual-sig:hover { background: #5cf1ff; }
+.manual-sec { background: transparent; color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.3); }
+.manual-sec:hover { background: rgba(255, 255, 255, 0.1); }
+.manual-cta { background: #f5b82e; color: #1f1500; border: 1px solid #f5b82e; }
+.manual-cta:hover { background: #ffd36b; }
+.manual-rutas { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.manual-ruta { text-align: left; background: rgba(255, 255, 255, 0.06); color: #fff; border: 1px solid rgba(0, 229, 255, 0.45); border-radius: 10px; padding: 10px 12px; }
+.manual-ruta:hover { background: rgba(0, 229, 255, 0.16); }
+
+/* Homólogo del «Entendido» de la guía rápida (#onboarding-cta): misma forma, tipografía y lugar. */
+.manual-omitir {
+    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 10703;
+    background: #0277bd; color: #fff; border: none; padding: 10px 26px; border-radius: 22px;
+    font-family: "Noto Sans", sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); transition: background 0.2s;
+}
+.manual-omitir:hover { background: #00a3d9; }
+
+.manual-tarjeta button:focus-visible, .manual-omitir:focus-visible { outline: 2px solid #f5b82e; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .manual-foco, .manual-tarjeta, .manual-omitir { transition: none; }
+}

@@ -1,0 +1,41 @@
+dibujo,archivo,usos_en_pagina,fuentes
+num,vz-base.js,101,articulacion | cadenas | comercio_nucleos | correlacion | cuadrantes | dependencia | desempeno_nucleos | referencias | resumen_seit | saldo_ramas | tendencias_vaemg | vaemg_nucleos
+sw,vz-base.js,22,
+ar-bloques,vz-cap0.js,1,mip_bloques
+ar-destino,vz-cap0.js,1,mip_destino
+ar-prov,vz-cap0.js,1,mip_actividad
+ar-ramas,vz-cap0.js,1,mip_ramas
+sel-c2-a,vz-cap2.js,1,c2_base
+sel-c2-b,vz-cap2.js,1,c2_base
+c2-kpis,vz-cap2.js,1,c2_resumen
+c2-series,vz-cap2.js,1,c2_base
+c2-brush,vz-cap2.js,1,c2_base
+c2-calor,vz-cap2.js,1,c2_base
+c2-rank,vz-cap2.js,1,c2_base
+sel-c3-rama,vz-cap34.js,1,ramas
+chart-tend,vz-cap34.js,1,vaemg_largo tendencias_vaemg
+tend-titulo,vz-cap34.js,1,
+chart-dep,vz-cap34.js,1,dependencia referencias
+sel-rama,vz-explorar.js,1,ramas
+ficha-cab,vz-explorar.js,1,
+ficha,vz-explorar.js,1,valores indicadores
+sel-ind,vz-explorar.js,1,indicadores
+tray-titulo,vz-explorar.js,1,
+chart-tray,vz-explorar.js,1,valores
+tray-ficha,vz-explorar.js,1,indicadores
+chart-socios,vz-explorar.js,1,socios
+socios-nota,vz-explorar.js,1,
+nucleo-titulo,vz-explorar.js,1,
+bloques-leyenda,vz-explorar.js,1,
+chart-bloques,vz-explorar.js,1,mip_bloques
+tabla-dic,vz-explorar.js,1,
+tabla-fuentes,vz-explorar.js,1,
+chart-flujos,vz-historia.js,1,comercio_nucleos
+chart-desemp,vz-historia.js,1,desempeno_nucleos
+desemp-nota,vz-historia.js,1,
+chart-comp1,vz-historia.js,1,vaemg_largo
+sm-ramas,vz-historia.js,1,saldo_ramas
+chart-vaemg,vz-historia.js,1,vaemg_nucleos
+sel-rama-soc,vz-historia.js,1,ramas
+soc-nota,vz-historia.js,1,
+chart-cadenas,vz-historia.js,1,cadenas socios_grupos

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_24_audi",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 24, "cve_ent": "21", "marca": "Audi", "marca_norm": "AUDI", "centro_nombre": "San Jose Chiapa", "centro_tipo": "Ciudad", "centro_tipo_norm": "Ciudad", "area_ha": 457.3744, "area_ha_calc": 454.9562, "fecha_sat": "2025-12-28", "satelite": "Airbus", "ids_ue": "1997", "marcas_ue": "AUDI", "municipios": "San José Chiapa", "cvegeo_mun": "21128", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -97.765887, 19.22361 ], [ -97.761416, 19.207356 ], [ -97.760835, 19.206343 ], [ -97.758868, 19.205287 ], [ -97.746126, 19.20381 ], [ -97.745768, 19.208454 ], [ -97.742638, 19.209172 ], [ -97.747914, 19.228296 ], [ -97.765887, 19.22361 ] ] ] ] } }
+]
+}

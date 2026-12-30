@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_16_stellantis",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 16, "cve_ent": "15", "marca": "Stellantis", "marca_norm": "STELLANTIS", "centro_nombre": "Parque Industrial Toluca", "centro_tipo": "Parque industrial", "centro_tipo_norm": "Parque industrial", "area_ha": 487.6333, "area_ha_calc": 484.9525, "fecha_sat": "2025-12-11", "satelite": "Airbus", "ids_ue": "1614", "marcas_ue": "STELLANTIS", "municipios": "Toluca", "cvegeo_mun": "15106", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -99.610224, 19.297062 ], [ -99.612303, 19.297188 ], [ -99.611878, 19.305649 ], [ -99.622698, 19.303412 ], [ -99.62281, 19.302167 ], [ -99.627426, 19.302268 ], [ -99.627873, 19.288342 ], [ -99.594207, 19.287709 ], [ -99.594028, 19.28887 ], [ -99.593871, 19.290262 ], [ -99.593871, 19.291465 ], [ -99.593894, 19.292288 ], [ -99.593916, 19.293258 ], [ -99.594005, 19.294419 ], [ -99.594095, 19.295474 ], [ -99.593961, 19.297288 ], [ -99.594073, 19.298765 ], [ -99.594095, 19.299208 ], [ -99.59414, 19.299419 ], [ -99.599281, 19.299419 ], [ -99.599549, 19.296043 ], [ -99.600622, 19.296297 ], [ -99.601718, 19.296508 ], [ -99.60212, 19.296634 ], [ -99.602634, 19.296824 ], [ -99.603372, 19.297035 ], [ -99.606368, 19.297014 ], [ -99.609967, 19.296972 ], [ -99.610224, 19.297062 ] ] ] ] } }
+]
+}

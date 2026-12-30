@@ -1,0 +1,61 @@
+{
+ "descripcion": "Referencias en APA 7 que acompañan a las monografías en PDF, por escala.",
+ "criterio": "Cada entrada se arma solo con lo que el visor ya cita en pantalla (campo cadena_visor): autor institucional, año y título. No se agregan URL, ediciones ni datos que la cadena del visor no traiga. Si falta un dato se marca completa=false y se dice cuál.",
+ "formato": "APA 7. Los asteriscos marcan la cursiva; el autor y la editorial coinciden en las referencias del INEGI, por eso se omite la editorial.",
+ "escalas": {
+  "nacional": [
+   {
+    "id": "inegi_cou_mip_2020",
+    "cadena_visor": "Cuadros de Oferta y Utilización (COU) y Matrices Insumo-Producto (MIP), INEGI 2020",
+    "apa": "Instituto Nacional de Estadística y Geografía. (2020). *Cuadros de oferta y utilización (COU) y matrices insumo-producto (MIP)*.",
+    "completa": true
+   }
+  ],
+  "estatal": [
+   {
+    "id": "inegi_denue_2022",
+    "cadena_visor": "DENUE; Directorio Estadístico Nacional de Unidades Económicas, INEGI (2022)",
+    "apa": "Instituto Nacional de Estadística y Geografía. (2022). *Directorio estadístico nacional de unidades económicas (DENUE)*.",
+    "completa": true
+   }
+  ],
+  "metropolitana": [
+   {
+    "id": "inegi_denue_2022",
+    "cadena_visor": "DENUE; Directorio Estadístico Nacional de Unidades Económicas, INEGI (2022)",
+    "apa": "Instituto Nacional de Estadística y Geografía. (2022). *Directorio estadístico nacional de unidades económicas (DENUE)*.",
+    "completa": true
+   },
+   {
+    "id": "inegi_scince_2020",
+    "cadena_visor": "Sistema para la Consulta de Información Censal (SCINCE), INEGI 2020",
+    "apa": "Instituto Nacional de Estadística y Geografía. (2020). *Sistema para la consulta de información censal (SCINCE)*.",
+    "completa": true
+   },
+   {
+    "id": "zm_delimitacion",
+    "cadena_visor": "Delimitación de las Zonas Metropolitanas de México",
+    "apa": "*Delimitación de las zonas metropolitanas de México*. (s. f.).",
+    "completa": false,
+    "pendiente": "El visor cita solo el título: faltan el autor institucional y el año de la edición para completar la referencia."
+   }
+  ],
+  "municipal": [
+   {
+    "id": "inegi_scince_2020",
+    "cadena_visor": "Sistema para la Consulta de Información Censal (SCINCE), INEGI 2020",
+    "apa": "Instituto Nacional de Estadística y Geografía. (2020). *Sistema para la consulta de información censal (SCINCE)*.",
+    "completa": true
+   }
+  ]
+ },
+ "plataforma": [
+  {
+   "id": "iiec_geovisualizador",
+   "cadena_visor": null,
+   "apa": "Instituto de Investigaciones Económicas. (2026). *Geovisualizador multiescalar* [Software]. Universidad Nacional Autónoma de México.",
+   "completa": true,
+   "nota": "Autocita de la plataforma: el título es el de la página del visor (index.html) y el año el de la generación; el autor institucional es el IIEc-UNAM."
+  }
+ ]
+}

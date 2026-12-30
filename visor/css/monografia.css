@@ -1,0 +1,88 @@
+/* Monografía (visor/js/modulos/monografia.js): cuestionario cerrado y aviso de progreso. Los botones Monografía e Infografía viven sobre el minimapa (map_controls.css, .mapa-acciones). */
+
+.mono-modal {
+    position: fixed; inset: 0; z-index: 10050;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(2, 8, 20, 0.62);
+    animation: monoEntrada 0.2s ease-out backwards;
+}
+.mono-modal[hidden] { display: none; }
+@keyframes monoEntrada { from { opacity: 0; } to { opacity: 1; } }
+
+.mono-caja {
+    box-sizing: border-box;
+    width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px);
+    display: flex; flex-direction: column;
+    background: #0f1b30; color: #e2e8f0;
+    border: 1px solid rgba(0, 229, 255, 0.35); border-radius: 12px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+    font-family: inherit;
+}
+.mono-barra {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px 10px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mono-titulo { flex: 1; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #fff; }
+.mono-enlace {
+    background: none; border: 0; padding: 4px 2px; cursor: pointer;
+    color: #00e5ff; font-size: 12px; text-decoration: underline; font-family: inherit;
+}
+.mono-cerrar {
+    background: none; border: 0; cursor: pointer; color: #cbd5e1; font-size: 24px; line-height: 1; padding: 0 4px;
+}
+.mono-cerrar:hover, .mono-enlace:hover { color: #fff; }
+
+.mono-cuerpo { padding: 14px 18px 6px; overflow-y: auto; min-height: 120px; }
+.mono-pregunta-n { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #00e5ff; font-weight: 700; }
+.mono-pregunta { margin: 4px 0 6px; font-size: 17px; font-weight: 700; color: #fff; }
+.mono-ayuda { margin: 0 0 10px; font-size: 12px; color: #94a3b8; }
+
+.mono-opciones { display: flex; flex-direction: column; gap: 6px; max-height: min(46vh, 360px); overflow-y: auto; padding-right: 4px; }
+.mono-opcion {
+    display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+    padding: 9px 12px; border-radius: 8px; font-size: 13px; line-height: 1.35;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mono-opcion:hover { background: rgba(0, 229, 255, 0.1); border-color: rgba(0, 229, 255, 0.45); }
+.mono-opcion input { margin-top: 2px; accent-color: #00e5ff; }
+.mono-opcion:has(input:checked) { background: rgba(0, 229, 255, 0.16); border-color: #00e5ff; }
+.mono-opcion:has(input:focus-visible) { outline: 2px solid #f5b82e; outline-offset: 1px; }
+
+.mono-aviso { min-height: 18px; margin: 10px 0 2px; font-size: 12px; color: #94a3b8; }
+.mono-aviso.mono-error { color: #fca5a5; }
+
+.mono-resumen { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+.mono-resumen dt { color: #94a3b8; }
+.mono-resumen dd { margin: 0; color: #fff; font-weight: 600; }
+
+.mono-pie { display: flex; align-items: center; gap: 8px; padding: 10px 18px 14px; }
+.mono-espacio { flex: 1; }
+.mono-btn {
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent; color: #e2e8f0;
+}
+.mono-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.mono-btn.pri { background: #00e5ff; border-color: #00e5ff; color: #04111f; }
+.mono-btn.pri:hover:not(:disabled) { background: #5cf1ff; }
+.mono-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.mono-btn:focus-visible, .mono-enlace:focus-visible, .mono-cerrar:focus-visible { outline: 2px solid #f5b82e; outline-offset: 2px; }
+
+.mono-toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 12px); z-index: 10060;
+    max-width: min(520px, calc(100vw - 24px)); padding: 10px 16px; border-radius: 10px;
+    background: #0f1b30; color: #fff; font-size: 13px; border: 1px solid rgba(0, 229, 255, 0.45);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.mono-toast-visible { opacity: 1; transform: translate(-50%, 0); }
+.mono-toast-error { border-color: #f87171; }
+
+@media (prefers-reduced-motion: reduce) {
+    .mono-modal { animation: none; }
+    .mono-toast { transition: none; }
+}
+@media (max-width: 520px) {
+    .mono-pie { flex-wrap: wrap; }
+    .mono-btn { flex: 1 1 auto; }
+}

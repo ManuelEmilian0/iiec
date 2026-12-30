@@ -1,0 +1,528 @@
+{
+ "descripcion": "Caja envolvente de cada entidad federativa y zona metropolitana del visor, para centrar el mapa en la ubicacion elegida.",
+ "formato_bbox": "[oeste, sur, este, norte] en grados decimales, EPSG:4326 (CRS84)",
+ "criterio_entidades": "caja de la parte principal: poligono mayor y los que tocan su caja ampliada 1 grado; se excluyen islas oceanicas lejanas",
+ "formato_centro": "[latitud, longitud] (orden de Leaflet); es el centro de la caja, no el centroide del poligono",
+ "fuentes": {
+  "entidades": "datos/geo/limites/nacional/Region_nacional_2026.geojson",
+  "zonas_metropolitanas": "datos/geo/limites/municipal/Limite_municipal_opt.geojson + CATALOGO_ZONAS_METROPOLITANAS en visor/js/escalas/global/escala_global.js"
+ },
+ "generado_con": "tools/etl/generar_ubicaciones.py",
+ "entidades": [
+  {
+   "cve": "01",
+   "nombre": "Aguascalientes",
+   "bbox": [
+    -102.8742,
+    21.6223,
+    -101.8353,
+    22.4596
+   ],
+   "centro": [
+    22.0409,
+    -102.3547
+   ]
+  },
+  {
+   "cve": "02",
+   "nombre": "Baja California",
+   "bbox": [
+    -117.3004,
+    28.0,
+    -112.2968,
+    32.7187
+   ],
+   "centro": [
+    30.3593,
+    -114.7986
+   ]
+  },
+  {
+   "cve": "03",
+   "nombre": "Baja California Sur",
+   "bbox": [
+    -115.2243,
+    22.872,
+    -109.4132,
+    28.0
+   ],
+   "centro": [
+    25.436,
+    -112.3187
+   ]
+  },
+  {
+   "cve": "04",
+   "nombre": "Campeche",
+   "bbox": [
+    -92.4688,
+    17.8129,
+    -89.1212,
+    20.8483
+   ],
+   "centro": [
+    19.3306,
+    -90.795
+   ]
+  },
+  {
+   "cve": "05",
+   "nombre": "Coahuila de Zaragoza",
+   "bbox": [
+    -103.96,
+    24.5427,
+    -99.8431,
+    29.88
+   ],
+   "centro": [
+    27.2113,
+    -101.9016
+   ]
+  },
+  {
+   "cve": "06",
+   "nombre": "Colima",
+   "bbox": [
+    -104.6906,
+    18.6842,
+    -103.4863,
+    19.5125
+   ],
+   "centro": [
+    19.0983,
+    -104.0884
+   ]
+  },
+  {
+   "cve": "07",
+   "nombre": "Chiapas",
+   "bbox": [
+    -94.1392,
+    14.5321,
+    -90.3702,
+    17.9853
+   ],
+   "centro": [
+    16.2587,
+    -92.2547
+   ]
+  },
+  {
+   "cve": "08",
+   "nombre": "Chihuahua",
+   "bbox": [
+    -109.0749,
+    25.5588,
+    -103.3068,
+    31.7845
+   ],
+   "centro": [
+    28.6716,
+    -106.1908
+   ]
+  },
+  {
+   "cve": "09",
+   "nombre": "Ciudad de México",
+   "bbox": [
+    -99.3649,
+    19.0482,
+    -98.9403,
+    19.5928
+   ],
+   "centro": [
+    19.3205,
+    -99.1526
+   ]
+  },
+  {
+   "cve": "10",
+   "nombre": "Durango",
+   "bbox": [
+    -107.2101,
+    22.3451,
+    -102.4727,
+    26.8449
+   ],
+   "centro": [
+    24.595,
+    -104.8414
+   ]
+  },
+  {
+   "cve": "11",
+   "nombre": "Guanajuato",
+   "bbox": [
+    -102.097,
+    19.9127,
+    -99.6713,
+    21.8394
+   ],
+   "centro": [
+    20.876,
+    -100.8842
+   ]
+  },
+  {
+   "cve": "12",
+   "nombre": "Guerrero",
+   "bbox": [
+    -102.1844,
+    16.316,
+    -98.0073,
+    18.8878
+   ],
+   "centro": [
+    17.6019,
+    -100.0958
+   ]
+  },
+  {
+   "cve": "13",
+   "nombre": "Hidalgo",
+   "bbox": [
+    -99.8595,
+    19.5978,
+    -97.9849,
+    21.3985
+   ],
+   "centro": [
+    20.4981,
+    -98.9222
+   ]
+  },
+  {
+   "cve": "14",
+   "nombre": "Jalisco",
+   "bbox": [
+    -105.6954,
+    18.9259,
+    -101.5105,
+    22.7502
+   ],
+   "centro": [
+    20.838,
+    -103.6029
+   ]
+  },
+  {
+   "cve": "15",
+   "nombre": "México",
+   "bbox": [
+    -100.6131,
+    18.3669,
+    -98.5969,
+    20.2859
+   ],
+   "centro": [
+    19.3264,
+    -99.605
+   ]
+  },
+  {
+   "cve": "16",
+   "nombre": "Michoacán de Ocampo",
+   "bbox": [
+    -103.7381,
+    17.9149,
+    -100.063,
+    20.3946
+   ],
+   "centro": [
+    19.1547,
+    -101.9006
+   ]
+  },
+  {
+   "cve": "17",
+   "nombre": "Morelos",
+   "bbox": [
+    -99.4944,
+    18.3324,
+    -98.6329,
+    19.1317
+   ],
+   "centro": [
+    18.7321,
+    -99.0636
+   ]
+  },
+  {
+   "cve": "18",
+   "nombre": "Nayarit",
+   "bbox": [
+    -106.6877,
+    20.6032,
+    -103.7209,
+    23.0845
+   ],
+   "centro": [
+    21.8438,
+    -105.2043
+   ]
+  },
+  {
+   "cve": "19",
+   "nombre": "Nuevo León",
+   "bbox": [
+    -101.2068,
+    23.1627,
+    -98.4216,
+    27.7991
+   ],
+   "centro": [
+    25.4809,
+    -99.8142
+   ]
+  },
+  {
+   "cve": "20",
+   "nombre": "Oaxaca",
+   "bbox": [
+    -98.5527,
+    15.6572,
+    -93.8674,
+    18.6697
+   ],
+   "centro": [
+    17.1634,
+    -96.21
+   ]
+  },
+  {
+   "cve": "21",
+   "nombre": "Puebla",
+   "bbox": [
+    -99.0705,
+    17.8609,
+    -96.7247,
+    20.84
+   ],
+   "centro": [
+    19.3505,
+    -97.8976
+   ]
+  },
+  {
+   "cve": "22",
+   "nombre": "Querétaro",
+   "bbox": [
+    -100.5965,
+    20.015,
+    -99.0431,
+    21.67
+   ],
+   "centro": [
+    20.8425,
+    -99.8198
+   ]
+  },
+  {
+   "cve": "23",
+   "nombre": "Quintana Roo",
+   "bbox": [
+    -89.2966,
+    17.894,
+    -86.7104,
+    21.6055
+   ],
+   "centro": [
+    19.7497,
+    -88.0035
+   ]
+  },
+  {
+   "cve": "24",
+   "nombre": "San Luis Potosí",
+   "bbox": [
+    -102.296,
+    21.1602,
+    -98.326,
+    24.4915
+   ],
+   "centro": [
+    22.8258,
+    -100.311
+   ]
+  },
+  {
+   "cve": "25",
+   "nombre": "Sinaloa",
+   "bbox": [
+    -109.4477,
+    22.4671,
+    -105.3922,
+    27.0423
+   ],
+   "centro": [
+    24.7547,
+    -107.42
+   ]
+  },
+  {
+   "cve": "26",
+   "nombre": "Sonora",
+   "bbox": [
+    -115.053,
+    26.297,
+    -108.4243,
+    32.4939
+   ],
+   "centro": [
+    29.3954,
+    -111.7387
+   ]
+  },
+  {
+   "cve": "27",
+   "nombre": "Tabasco",
+   "bbox": [
+    -94.13,
+    17.2509,
+    -90.9875,
+    18.651
+   ],
+   "centro": [
+    17.9509,
+    -92.5588
+   ]
+  },
+  {
+   "cve": "28",
+   "nombre": "Tamaulipas",
+   "bbox": [
+    -100.1449,
+    22.207,
+    -97.1442,
+    27.6791
+   ],
+   "centro": [
+    24.943,
+    -98.6446
+   ]
+  },
+  {
+   "cve": "29",
+   "nombre": "Tlaxcala",
+   "bbox": [
+    -98.7084,
+    19.1051,
+    -97.6254,
+    19.7289
+   ],
+   "centro": [
+    19.417,
+    -98.1669
+   ]
+  },
+  {
+   "cve": "30",
+   "nombre": "Veracruz de Ignacio de la Llave",
+   "bbox": [
+    -98.6815,
+    17.137,
+    -93.6079,
+    22.4718
+   ],
+   "centro": [
+    19.8044,
+    -96.1447
+   ]
+  },
+  {
+   "cve": "31",
+   "nombre": "Yucatán",
+   "bbox": [
+    -91.4059,
+    19.5512,
+    -87.5331,
+    22.586
+   ],
+   "centro": [
+    21.0686,
+    -89.4695
+   ]
+  },
+  {
+   "cve": "32",
+   "nombre": "Zacatecas",
+   "bbox": [
+    -104.3535,
+    21.0419,
+    -100.7423,
+    25.1252
+   ],
+   "centro": [
+    23.0835,
+    -102.5479
+   ]
+  }
+ ],
+ "zonas_metropolitanas": [
+  {
+   "nombre": "ZM Valle de México",
+   "claves": [
+    "09",
+    "15"
+   ],
+   "bbox": [
+    -100.6131,
+    18.367,
+    -98.5969,
+    20.2859
+   ],
+   "centro": [
+    19.3265,
+    -99.605
+   ]
+  },
+  {
+   "nombre": "ZM Tijuana",
+   "claves": [
+    "02004",
+    "02003",
+    "02005"
+   ],
+   "bbox": [
+    -117.3004,
+    32.0883,
+    -115.8742,
+    32.6361
+   ],
+   "centro": [
+    32.3622,
+    -116.5873
+   ]
+  },
+  {
+   "nombre": "ZM Monterrey",
+   "claves": [
+    "19039",
+    "19006",
+    "19018",
+    "19019",
+    "19021",
+    "19026",
+    "19031",
+    "19045",
+    "19046",
+    "19048",
+    "19049",
+    "19012",
+    "19010",
+    "19025",
+    "19042"
+   ],
+   "bbox": [
+    -100.8619,
+    25.2238,
+    -99.4018,
+    26.3952
+   ],
+   "centro": [
+    25.8095,
+    -100.1319
+   ]
+  }
+ ]
+}

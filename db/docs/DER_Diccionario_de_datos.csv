@@ -1,0 +1,317 @@
+﻿esquema,tabla,objeto,columna,tipo,nulo,clave,defecto_generada,descripcion,reglas_de_columna
+geo,entidad,tabla,cve_ent,character(2),No,PK,,Clave de entidad INEGI de 2 digitos con cero a la izquierda (nunca entero).,cve_ent ~ '^(0[1-9]|[12][0-9]|3[0-2])$'::text
+geo,entidad,tabla,nombre,text,No,,,,
+geo,entidad,tabla,region_id,smallint,No,FK→geo.region,,,
+geo,entidad,tabla,geom,"geometry(MultiPolygon,4326)",Si,,,,(geom IS NULL) OR st_isvalid((geom)::geometry)
+geo,municipio,tabla,cvegeo_mun,character(5),No,PK,,cve_ent || cve_mun (5 digitos). Llave de union de todas las capas municipales (cve_umun en GeoJSON).,cvegeo_mun ~ '^[0-9]{5}$'::text
+geo,municipio,tabla,cve_ent,character(2),No,FK→geo.entidad,,,
+geo,municipio,tabla,cve_mun,character(3),No,,,,cve_mun ~ '^[0-9]{3}$'::text
+geo,municipio,tabla,nombre,text,No,,,,
+geo,municipio,tabla,geom,"geometry(MultiPolygon,4326)",Si,,,,(geom IS NULL) OR st_isvalid((geom)::geometry)
+geo,region,tabla,region_id,smallint,No,PK,,,(region_id >= 1) AND (region_id <= 8)
+geo,region,tabla,nombre,text,No,UK,,,
+geo,region,tabla,geom,"geometry(MultiPolygon,4326)",Si,,,,(geom IS NULL) OR st_isvalid((geom)::geometry)
+cat,estrato,tabla,estrato_id,smallint,No,PK,,,(estrato_id >= 1) AND (estrato_id <= 7)
+cat,estrato,tabla,descripcion,text,No,UK,,,
+cat,estrato,tabla,personal_min,integer,No,,,,personal_min >= 0
+cat,estrato,tabla,personal_max,integer,Si,,,,
+cat,estrato,tabla,punto_medio_supuesto,numeric,No,,,SUPUESTO documentado: punto medio del rango; 251 y mas = 400. Todo calculo que lo use debe declararlo como estimado.,
+cat,familia_proveeduria,tabla,familia_id,smallint,No,PK,,,
+cat,familia_proveeduria,tabla,nombre,text,No,UK,,,
+cat,industria_agrupada,tabla,codigo,text,No,PK,,,
+cat,industria_agrupada,tabla,descripcion,text,No,,,,
+cat,ipc,tabla,ipc_id,integer,No,PK,,,
+cat,ipc,tabla,nombre_ipc,text,No,UK,,,
+cat,ipc,tabla,tier_preliminar,smallint,Si,FK→cat.tier,,,
+cat,ipc,tabla,tier_recomendado,smallint,Si,FK→cat.tier,,,
+cat,ipc,tabla,dictamen,text,Si,,,,"dictamen = ANY (ARRAY['confirmado'::text, 'condicional'::text, 'requiere_evidencia'::text])"
+cat,ipc_familia,tabla,ipc_id,integer,No,"PK, FK→cat.ipc",,,
+cat,ipc_familia,tabla,familia_id,smallint,No,"PK, FK→cat.familia_proveeduria",,,
+cat,nivel_institucional,tabla,codigo,text,No,PK,,,
+cat,nivel_institucional,tabla,descripcion,text,No,,,,
+cat,nivel_institucional,tabla,orden,smallint,No,UK,,,
+cat,nivel_institucional,tabla,score_min,smallint,No,,,,(score_min >= 0) AND (score_min <= 6)
+cat,nivel_institucional,tabla,score_max,smallint,No,,,,
+cat,scian_nodo,tabla,codigo,character varying(6),No,PK,,,"(codigo)::text ~ '^[0-9]{2,6}$'::text"
+cat,scian_nodo,tabla,nivel,text,No,,,,"nivel = ANY (ARRAY['sector'::text, 'subsector'::text, 'rama'::text, 'subrama'::text, 'clase'::text])"
+cat,scian_nodo,tabla,padre,character varying(6),Si,FK→cat.scian_nodo,,,
+cat,scian_nodo,tabla,nombre,text,No,,,,
+cat,scian_nodo,tabla,clasificacion,text,No,,'oficial'::text,oficial = INEGI; hibrida_iiec = ampliacion del proyecto para servicios SEIT.,"clasificacion = ANY (ARRAY['oficial'::text, 'hibrida_iiec'::text])"
+cat,tier,tabla,tier_id,smallint,No,PK,,,"tier_id = ANY (ARRAY[0, 1, 2, 3, 9])"
+cat,tier,tabla,nombre,text,No,UK,,,
+cat,v_scian_huerfanos,vista,codigo,character varying(6),Si,,,,
+cat,v_scian_huerfanos,vista,nivel,text,Si,,,,
+cat,v_scian_huerfanos,vista,nombre,text,Si,,,,
+emp,empresa_grupo,tabla,id_empresa,integer,No,PK,IDENTIDAD,,
+emp,empresa_grupo,tabla,nombre_corporativo,text,No,UK,,,
+emp,empresa_grupo,tabla,capital_origen,text,Si,,,Pais de origen del capital (texto de la fuente; normalizacion ISO 3166 en ETL E3).,
+emp,empresa_grupo,tabla,presencia_mundial,text,Si,,,,
+emp,empresa_grupo,tabla,tipo_empresa,text,Si,,,,
+emp,empresa_grupo,tabla,clasif_interna,text,Si,,,,
+emp,evidencia_registro,tabla,id_evidencia,bigint,No,PK,IDENTIDAD,,
+emp,evidencia_registro,tabla,id_ue,integer,No,FK→emp.unidad_economica,,,
+emp,evidencia_registro,tabla,fuente,text,No,,,,"fuente = ANY (ARRAY['B2B'::text, 'IMMEX'::text, 'ALTEX'::text, 'PROSEC'::text])"
+emp,evidencia_registro,tabla,score_match,"numeric(5,2)",Si,,,,(score_match >= (0)::numeric) AND (score_match <= (100)::numeric)
+emp,evidencia_registro,tabla,nombre_registro,text,Si,,,,
+emp,evidencia_registro,tabla,tipo_estatus,text,Si,,,,
+emp,evidencia_registro,tabla,rfc,text,Si,,,RFC de personas morales (12 caracteres). Acceso restringido: no se publica en el visor.,(rfc IS NULL) OR (rfc ~ '^[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}$'::text)
+emp,evidencia_registro,tabla,detalle,jsonb,No,,'{}'::jsonb,,
+emp,evidencia_registro,tabla,id_fuente,integer,Si,FK→doc.fuente_documental,,,
+emp,ue_correccion,tabla,id_correccion,bigint,No,PK,IDENTIDAD,,
+emp,ue_correccion,tabla,id_ue,integer,No,FK→emp.unidad_economica,,,
+emp,ue_correccion,tabla,campo,text,No,,,,
+emp,ue_correccion,tabla,valor_original,text,No,,,,
+emp,ue_correccion,tabla,valor_corregido,text,No,,,,
+emp,ue_correccion,tabla,regla,text,No,,,,
+emp,ue_correccion,tabla,id_archivo_reporte,text,Si,FK→meta.archivo_datos,,,
+emp,ue_correccion,tabla,corregido_en,timestamp with time zone,No,,now(),,
+emp,ue_familia,tabla,id_ue,integer,No,"PK, FK→emp.unidad_economica",,,
+emp,ue_familia,tabla,familia_id,smallint,No,"PK, FK→cat.familia_proveeduria",,,
+emp,ue_tier,tabla,id_ue,integer,No,"PK, FK→emp.unidad_economica",,,
+emp,ue_tier,tabla,tier_id,smallint,No,"PK, FK→cat.tier",,,
+emp,ue_tier,tabla,es_principal,boolean,No,,false,,
+emp,ue_tier,tabla,orden,smallint,No,,1,,
+emp,ue_tier,tabla,fuente,text,Si,,,,
+emp,unidad_economica,tabla,id_ue,integer,No,PK,,,id_ue > 0
+emp,unidad_economica,tabla,clee,character(28),Si,UK,,,(clee IS NULL) OR (clee ~ '^[0-9]{11}[0-9A-Z]{17}$'::text)
+emp,unidad_economica,tabla,nombre,text,No,,,,
+emp,unidad_economica,tabla,razon_social,text,Si,,,,
+emp,unidad_economica,tabla,scian,character varying(6),Si,FK→cat.scian_nodo,,,
+emp,unidad_economica,tabla,estrato_id,smallint,Si,FK→cat.estrato,,,
+emp,unidad_economica,tabla,cvegeo_mun,character(5),Si,FK→geo.municipio,,,
+emp,unidad_economica,tabla,cve_loc,character(4),Si,,,,
+emp,unidad_economica,tabla,geom,"geometry(Point,4326)",Si,,,"Punto WGS84 (lon, lat). Rango de Mexico verificado por CHECK; la pertenencia al municipio se verifica en el quality tester (advertencia).",(geom IS NULL) OR (((st_y((geom)::geometry) >= (14.3)::double precision) AND (st_y((geom)::geometry) <= (32.8)::double precision)) AND ((st_x((geom)::geometry) >= ('-118.6'::numeric)::double precision) AND (st_x((geom)::geometry) <= ('-86.6'::numeric)::double precision)))
+emp,unidad_economica,tabla,coord_corregida,boolean,No,,false,true si la coordenada fue corregida (DAT-03); detalle y valor original en emp.ue_correccion.,
+emp,unidad_economica,tabla,id_empresa,integer,Si,FK→emp.empresa_grupo,,,
+emp,unidad_economica,tabla,industria_agrupada,text,Si,FK→cat.industria_agrupada,,,
+emp,unidad_economica,tabla,act_seit,text,Si,,,,
+emp,unidad_economica,tabla,score_inst_parcial,smallint,Si,,,Calculado en ETL como 3*IMMEX + 2*PROSEC + 1*ALTEX (0-6). No se importa de la fuente sin recalcular.,(score_inst_parcial >= 0) AND (score_inst_parcial <= 6)
+emp,unidad_economica,tabla,nivel_inst_parcial,text,Si,FK→cat.nivel_institucional,,,
+emp,unidad_economica,tabla,origen,text,No,,,"Origen del registro: DENUE_ENRIQUECIDO (1,990), INEGI_EXTRACTO (extracto INEGI 14-09-2026) o FDM (base de armadoras).","origen = ANY (ARRAY['DENUE_ENRIQUECIDO'::text, 'INEGI_EXTRACTO'::text, 'FDM'::text])"
+emp,unidad_economica,tabla,id_archivo_origen,text,Si,FK→meta.archivo_datos,,,
+emp,unidad_economica,tabla,fecha_corte_denue,date,Si,,,,
+emp,v_ue_incompletas,vista,id_ue,integer,Si,,,,
+emp,v_ue_incompletas,vista,nombre,text,Si,,,,
+emp,v_ue_incompletas,vista,origen,text,Si,,,,
+emp,v_ue_incompletas,vista,faltantes,text,Si,,,,
+emp,v_ue_nivel_inconsistente,vista,id_ue,integer,Si,,,,
+emp,v_ue_nivel_inconsistente,vista,score_inst_parcial,smallint,Si,,,,
+emp,v_ue_nivel_inconsistente,vista,nivel_inst_parcial,text,Si,,,,
+emp,v_ue_sin_tier_principal,vista,id_ue,integer,Si,,,,
+emp,v_ue_sin_tier_principal,vista,nombre,text,Si,,,,
+oem,contexto,tabla,id_ue,integer,No,"PK, FK→oem.oem_planta",,,
+oem,contexto,tabla,dimension,text,No,PK,,,"dimension = ANY (ARRAY['historia'::text, 'ambiental'::text, 'social'::text, 'economico'::text])"
+oem,contexto,tabla,texto,text,No,,,,
+oem,contexto,tabla,nivel_verificacion,text,No,,,,"nivel_verificacion = ANY (ARRAY['verificado'::text, 'parcial'::text, 'por_verificar'::text])"
+oem,contexto_fuente,tabla,id_ue,integer,No,PK,,,
+oem,contexto_fuente,tabla,dimension,text,No,PK,,,
+oem,contexto_fuente,tabla,id_fuente,integer,No,"PK, FK→doc.fuente_documental",,,
+oem,evaluacion_urbana,tabla,id_ue,integer,No,"PK, FK→oem.oem_planta",,,
+oem,evaluacion_urbana,tabla,criterio,text,No,PK,,,
+oem,evaluacion_urbana,tabla,resultado,text,No,,,,"resultado = ANY (ARRAY['CONFORME'::text, 'NO_CONFORME'::text, 'PARCIAL'::text, 'NO_EVALUABLE'::text])"
+oem,evaluacion_urbana,tabla,texto,text,Si,,,,
+oem,evaluacion_urbana,tabla,id_fuente,integer,Si,FK→doc.fuente_documental,,,
+oem,inversion,tabla,id_inversion,integer,No,PK,IDENTIDAD,,
+oem,inversion,tabla,id_ue,integer,No,FK→oem.oem_planta,,,
+oem,inversion,tabla,tipo,text,No,,,,"tipo = ANY (ARRAY['PRIVADA'::text, 'PUBLICA'::text, 'PUBLICA_ESPECIE'::text, 'PUBLICA_INCENTIVO'::text])"
+oem,inversion,tabla,concepto,text,No,,,,
+oem,inversion,tabla,monto,numeric,Si,,,,(monto IS NULL) OR (monto >= (0)::numeric)
+oem,inversion,tabla,moneda,character(3),Si,,,,(moneda IS NULL) OR (moneda ~ '^[A-Z]{3}$'::text)
+oem,inversion,tabla,anio,smallint,Si,,,,(anio >= 1980) AND (anio <= 2100)
+oem,inversion,tabla,ambito,text,No,,,,
+oem,inversion,tabla,sumable_en_planta,boolean,No,,false,,
+oem,inversion,tabla,id_fuente,integer,No,FK→doc.fuente_documental,,,
+oem,oem_modelo,tabla,id_ue,integer,No,"PK, FK→oem.oem_planta",,,
+oem,oem_modelo,tabla,modelo,text,No,PK,,,
+oem,oem_modelo,tabla,tren_motriz,text,No,PK,,,"tren_motriz = ANY (ARRAY['ICE'::text, 'HEV'::text, 'PHEV'::text, 'BEV'::text])"
+oem,oem_planta,tabla,id_ue,integer,No,"PK, FK→emp.unidad_economica",,,
+oem,oem_planta,tabla,marca,text,Si,,,Solo una MARCA valida (nunca texto narrativo): lo narrativo vive en marca_nota / nombre_unidad_narrativa (DAT-08).,(marca IS NULL) OR ((length(marca) <= 40) AND (marca !~ '[«»:]'::text))
+oem,oem_planta,tabla,oem_grupo,text,Si,,,,
+oem,oem_planta,tabla,segmento,text,Si,,,,"segmento = ANY (ARRAY['ligero'::text, 'pesado'::text])"
+oem,oem_planta,tabla,tipo_instalacion,text,Si,,,,"tipo_instalacion = ANY (ARRAY['ARMADORA'::text, 'MOTORES'::text, 'ALMACEN_LOGISTICA'::text, 'LABORATORIO'::text, 'PROVEEDOR'::text, 'CENTRO_CAPACITACION'::text, 'FUERA_DE_CATALOGO'::text])"
+oem,oem_planta,tabla,es_planta_ensamble,boolean,Si,,,,
+oem,oem_planta,tabla,en_oem_planta,text,Si,,,,"en_oem_planta = ANY (ARRAY['SI'::text, 'NO'::text, 'POR_CONFIRMAR'::text])"
+oem,oem_planta,tabla,en_resumen_2026,boolean,No,,false,,
+oem,oem_planta,tabla,inicio_operaciones,smallint,Si,,,,(inicio_operaciones >= 1900) AND (inicio_operaciones <= 2100)
+oem,oem_planta,tabla,pais_origen,text,Si,,,,
+oem,oem_planta,tabla,planta_inegi_cercana,text,Si,,,,
+oem,oem_planta,tabla,dist_planta_inegi_km,numeric,Si,,,,dist_planta_inegi_km >= (0)::numeric
+oem,oem_planta,tabla,marca_nota,text,Si,,,,
+oem,oem_planta,tabla,nombre_unidad_narrativa,text,Si,,,,
+oem,oem_planta,tabla,clee_nota,text,Si,,,,
+oem,oem_planta,tabla,alerta_identidad,text,Si,,,DAT-09: la CLEE y la marca declarada no se pueden corroborar contra el extracto INEGI; requiere verificacion humana. No cambia el dato.,
+oem,oem_planta,tabla,alerta_identidad_nivel,text,Si,,,Resultado del contraste de identidad (DAT-09). VERIFICADO_HUMANO: una persona confirmo la identidad con una fuente citada en verificacion_nota; la alerta original se conserva en alerta_identidad.,"alerta_identidad_nivel = ANY (ARRAY['COHERENTE'::text, 'REVISAR_NOMBRE'::text, 'REVISAR_GEO'::text, 'SIN_MARCA'::text, 'CLEE_NO_ENCONTRADA'::text, 'VERIFICADO_HUMANO'::text])"
+oem,oem_planta,tabla,verificacion_nota,text,Si,,,Que se verifico y contra que fuente (cita APA 7 o referencia a doc.fuente_documental). Obligatoria si el nivel es VERIFICADO_HUMANO.,
+oem,oem_planta,tabla,verificado_por,text,Si,,,Persona o rol que verifico la identidad. Obligatoria si el nivel es VERIFICADO_HUMANO.,
+oem,oem_planta,tabla,verificado_en,date,Si,,,Fecha de la verificacion. Obligatoria si el nivel es VERIFICADO_HUMANO.,
+oem,planta_poligono,tabla,id_ue,integer,No,"PK, FK→oem.oem_planta",,,
+oem,planta_poligono,tabla,fid_poligono,smallint,No,"PK, FK→oem.poligono_planta",,,
+oem,planta_poligono,tabla,metodo,text,No,,,,"metodo = ANY (ARRAY['ID_POLIGONO_EXCEL+ESPACIAL'::text, 'FID_PDF_EXCEL+ESPACIAL'::text, 'ESPACIAL'::text, 'MANUAL'::text])"
+oem,planta_poligono,tabla,dist_m,numeric,Si,,,,dist_m >= (0)::numeric
+oem,planta_poligono,tabla,estado_enlace,text,No,,,,"estado_enlace = ANY (ARRAY['CONFIRMADO'::text, 'CONFIRMADO_ESPACIAL'::text, 'PROBABLE_REVISAR'::text])"
+oem,planta_poligono,tabla,poligono_compartido,boolean,No,,false,,
+oem,planta_poligono,tabla,revisado_por,text,Si,,,Persona o rol que decidio el cruce. El metodo conserva como se propuso el cruce; la decision humana cambia solo estado_enlace.,
+oem,planta_poligono,tabla,revisado_en,timestamp with time zone,Si,,,,
+oem,planta_poligono,tabla,decision_nota,text,Si,,,Motivo de la decision humana sobre el cruce. Requiere revisado_por.,
+oem,poligono_planta,tabla,fid_poligono,smallint,No,PK,,,fid_poligono > 0
+oem,poligono_planta,tabla,cve_ent,character(2),Si,FK→geo.entidad,,,
+oem,poligono_planta,tabla,marca,text,No,,,,
+oem,poligono_planta,tabla,centro_nombre,text,Si,,,,
+oem,poligono_planta,tabla,centro_tipo,text,Si,,,,
+oem,poligono_planta,tabla,area_ha_declarada,numeric,Si,,,,area_ha_declarada > (0)::numeric
+oem,poligono_planta,tabla,area_ha_calc,numeric,No,,,Area recalculada en EPSG:6372 (hectareas). Se compara con area_ha_declarada en el quality tester.,area_ha_calc > (0)::numeric
+oem,poligono_planta,tabla,fecha_sat,text,Si,,,,
+oem,poligono_planta,tabla,satelite,text,Si,,,,
+oem,poligono_planta,tabla,geom,"geometry(MultiPolygon,4326)",No,,,,CHECK (st_isvalid((geom)::geometry))
+oem,poligono_planta,tabla,fuente_geometria,text,No,,,,
+oem,poligono_planta,tabla,id_archivo_origen,text,Si,FK→meta.archivo_datos,,,
+oem,uso_suelo_serie,tabla,id_ue,integer,No,"PK, FK→oem.oem_planta",,,
+oem,uso_suelo_serie,tabla,serie,text,No,PK,,,"serie = ANY (ARRAY['I'::text, 'II'::text, 'III'::text, 'IV'::text, 'V'::text, 'VI'::text, 'VII'::text])"
+oem,uso_suelo_serie,tabla,anio,smallint,No,,,,(anio >= 1980) AND (anio <= 2100)
+oem,uso_suelo_serie,tabla,clase,text,No,,,,
+oem,v_planta_poligono_pendiente,vista,id_ue,integer,Si,,,,
+oem,v_planta_poligono_pendiente,vista,fid_poligono,smallint,Si,,,,
+oem,v_planta_poligono_pendiente,vista,metodo,text,Si,,,,
+oem,v_planta_poligono_pendiente,vista,dist_m,numeric,Si,,,,
+oem,v_planta_sin_poligono,vista,id_ue,integer,Si,,,,
+oem,v_planta_sin_poligono,vista,marca,text,Si,,,,
+oem,v_planta_sin_poligono,vista,tipo_instalacion,text,Si,,,,
+red,corrida_modelo,tabla,id_corrida,integer,No,PK,IDENTIDAD,,
+red,corrida_modelo,tabla,nombre,text,No,UK,,,
+red,corrida_modelo,tabla,estado,text,No,,,,"estado = ANY (ARRAY['legado_sin_parametros'::text, 'reproducible'::text])"
+red,corrida_modelo,tabla,fecha,timestamp with time zone,No,,now(),,
+red,corrida_modelo,tabla,version_codigo,text,Si,,,,
+red,corrida_modelo,tabla,hash_insumos,character(64),Si,,,,(hash_insumos IS NULL) OR (hash_insumos ~ '^[0-9a-f]{64}$'::text)
+red,corrida_modelo,tabla,beta_t1_oem,numeric,Si,,,,
+red,corrida_modelo,tabla,beta_t2_t1,numeric,Si,,,,
+red,corrida_modelo,tabla,beta_t3_t2,numeric,Si,,,,
+red,corrida_modelo,tabla,epsilon_km,numeric,Si,,,,epsilon_km > (0)::numeric
+red,corrida_modelo,tabla,max_iter,integer,Si,,,,max_iter > 0
+red,corrida_modelo,tabla,tolerancia,numeric,Si,,,,tolerancia > (0)::numeric
+red,corrida_modelo,tabla,metodo_calibracion,text,Si,,,,
+red,corrida_modelo,tabla,n_vinculos_calibracion,integer,Si,,,,n_vinculos_calibracion >= 0
+red,corrida_modelo,tabla,notas,text,Si,,,,
+red,enlace_inferido,tabla,id_corrida,integer,No,"PK, FK→red.corrida_modelo",,,
+red,enlace_inferido,tabla,id_proveedor,integer,No,"PK, FK→emp.unidad_economica",,,
+red,enlace_inferido,tabla,id_comprador,integer,No,"PK, FK→emp.unidad_economica",,,
+red,enlace_inferido,tabla,tier_proveedor,smallint,No,FK→cat.tier,,,"tier_proveedor = ANY (ARRAY[1, 2, 3])"
+red,enlace_inferido,tabla,tier_comprador,smallint,No,FK→cat.tier,,,"tier_comprador = ANY (ARRAY[0, 1, 2])"
+red,enlace_inferido,tabla,enlace,text,Si,,GENERADA,"Derivada de los tiers: T1-OEM, T2-T1, T3-T2 (el OEM se codifica tier 0 por convencion tecnica).",
+red,enlace_inferido,tabla,distancia_km,numeric,No,,,Distancia calculada con las coordenadas vigentes de ambas UE en el momento de la corrida (DAT-03: 209 aristas de la v2 usaron una longitud erronea).,distancia_km >= (0)::numeric
+red,enlace_inferido,tabla,flujo_estimado,numeric,No,,,,flujo_estimado > (0)::numeric
+red,enlace_inferido,tabla,participacion_comprador,numeric,Si,,,,(participacion_comprador >= (0)::numeric) AND (participacion_comprador <= (1)::numeric)
+red,enlace_inferido,tabla,confiabilidad_nodal,text,No,,,"Confiabilidad de los NODOS (alta = ambos confirmados, media = uno, baja = ninguno). Distinta de confianza_enlace, que es del ENLACE.","confiabilidad_nodal = ANY (ARRAY['alta'::text, 'media'::text, 'baja'::text])"
+red,enlace_inferido,tabla,confianza_enlace,text,No,,'inferido'::text,,"confianza_enlace = ANY (ARRAY['confirmado'::text, 'probable'::text, 'inferido'::text])"
+red,enlace_inferido,tabla,flujo_p05,numeric,Si,,,,flujo_p05 >= (0)::numeric
+red,enlace_inferido,tabla,flujo_p95,numeric,Si,,,,
+red,enlace_inferido,tabla,prob_enlace,numeric,Si,,,,(prob_enlace >= (0)::numeric) AND (prob_enlace <= (1)::numeric)
+red,metrica_nodo,tabla,id_corrida,integer,No,"PK, FK→red.corrida_modelo",,,
+red,metrica_nodo,tabla,id_ue,integer,No,"PK, FK→emp.unidad_economica",,,
+red,metrica_nodo,tabla,grado_in,integer,No,,,,grado_in >= 0
+red,metrica_nodo,tabla,grado_out,integer,No,,,,grado_out >= 0
+red,metrica_nodo,tabla,betweenness,numeric,Si,,,Calculada con costo = 1/flujo (mayor flujo = menor costo).,betweenness >= (0)::numeric
+red,metrica_nodo,tabla,pagerank,numeric,Si,,,,pagerank >= (0)::numeric
+red,metrica_nodo,tabla,comunidad_louvain,integer,Si,,,,
+red,mip_coeficiente,tabla,id_coef,integer,No,PK,IDENTIDAD,,
+red,mip_coeficiente,tabla,scian_proveedor,character varying(6),No,FK→cat.scian_nodo,,,
+red,mip_coeficiente,tabla,scian_comprador,character varying(6),No,FK→cat.scian_nodo,,,
+red,mip_coeficiente,tabla,coeficiente_tecnico,numeric,No,,,,coeficiente_tecnico >= (0)::numeric
+red,mip_coeficiente,tabla,anio_mip,smallint,No,,,,(anio_mip >= 1990) AND (anio_mip <= 2100)
+red,mip_coeficiente,tabla,id_fuente,integer,No,FK→doc.fuente_documental,,,
+red,v_enlace_distancia_inconsistente,vista,id_corrida,integer,Si,,,,
+red,v_enlace_distancia_inconsistente,vista,id_proveedor,integer,Si,,,,
+red,v_enlace_distancia_inconsistente,vista,id_comprador,integer,Si,,,,
+red,v_enlace_distancia_inconsistente,vista,enlace,text,Si,,,,
+red,v_enlace_distancia_inconsistente,vista,distancia_guardada_km,numeric,Si,,,,
+red,v_enlace_distancia_inconsistente,vista,distancia_recalculada_km,double precision,Si,,,,
+red,v_resumen_corrida,vista,id_corrida,integer,Si,,,,
+red,v_resumen_corrida,vista,nombre,text,Si,,,,
+red,v_resumen_corrida,vista,estado,text,Si,,,,
+red,v_resumen_corrida,vista,enlace,text,Si,,,,
+red,v_resumen_corrida,vista,n_enlaces,bigint,Si,,,,
+red,v_resumen_corrida,vista,distancia_media_km,numeric,Si,,,,
+red,v_resumen_corrida,vista,flujo_total,numeric,Si,,,,
+red,vinculo_conocido,tabla,id_vinculo,integer,No,PK,IDENTIDAD,,
+red,vinculo_conocido,tabla,id_proveedor,integer,No,FK→emp.unidad_economica,,,
+red,vinculo_conocido,tabla,id_comprador,integer,No,FK→emp.unidad_economica,,,
+red,vinculo_conocido,tabla,tipo_evidencia,text,No,,,,"tipo_evidencia = ANY (ARRAY['directorio'::text, 'informe'::text, 'boletin'::text, 'B2B'::text])"
+red,vinculo_conocido,tabla,fecha_evidencia,date,Si,,,,
+red,vinculo_conocido,tabla,nivel_verificacion,text,No,,,,"nivel_verificacion = ANY (ARRAY['verificado'::text, 'parcial'::text, 'por_verificar'::text])"
+red,vinculo_conocido,tabla,id_fuente,integer,No,FK→doc.fuente_documental,,,
+doc,fuente_documental,tabla,id_fuente,integer,No,PK,IDENTIDAD,,
+doc,fuente_documental,tabla,cita_apa7,text,No,,,,length(btrim(cita_apa7)) >= 10
+doc,fuente_documental,tabla,tipo,text,No,,,,"tipo = ANY (ARRAY['base'::text, 'informe'::text, 'academica'::text, 'directorio'::text, 'normativa'::text, 'otro'::text])"
+doc,fuente_documental,tabla,url,text,Si,,,,(url IS NULL) OR (url ~* '^https?://'::text)
+doc,fuente_documental,tabla,fecha_consulta,date,No,,,,
+doc,fuente_documental,tabla,sha256,character(64),Si,,,,(sha256 IS NULL) OR (sha256 ~ '^[0-9a-f]{64}$'::text)
+doc,fuente_documental,tabla,ruta_copia,text,Si,,,,
+doc,fuente_documental,tabla,publicable,boolean,Si,,GENERADA,Derivada: true cuando existe sha256 (regla: ningun dato se publica sin fuente verificable).,
+doc,fuente_documental,tabla,creado_en,timestamp with time zone,No,,now(),,
+doc,v_fuentes_no_publicables,vista,id_fuente,integer,Si,,,,
+doc,v_fuentes_no_publicables,vista,cita_apa7,text,Si,,,,
+meta,archivo_datos,tabla,ruta,text,No,PK,,,
+meta,archivo_datos,tabla,escala,text,Si,,,,
+meta,archivo_datos,tabla,nombre,text,No,,,,
+meta,archivo_datos,tabla,fuente,text,Si,,,,
+meta,archivo_datos,tabla,anio,text,Si,,,,
+meta,archivo_datos,tabla,version,text,Si,,,,
+meta,archivo_datos,tabla,formato,text,No,,,,
+meta,archivo_datos,tabla,capa_id,text,Si,FK→meta.capa,,,
+meta,archivo_datos,tabla,sha256,character(64),No,,,,sha256 ~ '^[0-9a-f]{64}$'::text
+meta,archivo_datos,tabla,bytes,bigint,No,,,,bytes >= 0
+meta,archivo_datos,tabla,estado,text,No,,'por_confirmar'::text,,"estado = ANY (ARRAY['verificado'::text, 'asumido'::text, 'por_confirmar'::text])"
+meta,archivo_datos,tabla,id_fuente,integer,Si,FK→doc.fuente_documental,,,
+meta,archivo_datos,tabla,deriva_de,text,Si,FK→meta.archivo_datos,,,
+meta,archivo_datos,tabla,registrado_en,timestamp with time zone,No,,now(),,
+meta,calidad_resultado,tabla,capa_id,text,No,"PK, FK→meta.capa",,,
+meta,calidad_resultado,tabla,prueba_id,text,No,PK,,,
+meta,calidad_resultado,tabla,fecha,timestamp with time zone,No,PK,now(),,
+meta,calidad_resultado,tabla,valor,numeric,Si,,,,
+meta,calidad_resultado,tabla,umbral,numeric,Si,,,,
+meta,calidad_resultado,tabla,resultado,text,No,,,,"resultado = ANY (ARRAY['APRUEBA'::text, 'FALLA'::text, 'ADVERTENCIA'::text, 'NO_APLICA'::text])"
+meta,calidad_resultado,tabla,detalle,text,Si,,,,
+meta,capa,tabla,capa_id,text,No,PK,,,"capa_id ~ '^[A-Za-z0-9]+(_[A-Za-z0-9]+){2,}$'::text"
+meta,capa,tabla,titulo,text,No,,,,
+meta,capa,tabla,escala,text,No,,,,"escala = ANY (ARRAY['Global'::text, 'Nacional'::text, 'Estatal'::text, 'Metropolitana'::text, 'Municipal'::text])"
+meta,capa,tabla,geometria_tipo,text,No,,,,"geometria_tipo = ANY (ARRAY['Point'::text, 'MultiPoint'::text, 'LineString'::text, 'MultiLineString'::text, 'Polygon'::text, 'MultiPolygon'::text, 'Ninguna'::text])"
+meta,capa,tabla,crs,text,No,,'CRS84'::text,,"crs = ANY (ARRAY['CRS84'::text, 'EPSG:4326'::text, 'EPSG:6372'::text])"
+meta,capa,tabla,llave_union,text,Si,,,Campo que une la capa con la base: cve_ent | cvegeo_mun | id_ue | fid_poligono.,
+meta,capa,tabla,anio,smallint,Si,,,,(anio >= 1990) AND (anio <= 2100)
+meta,capa,tabla,resumen,text,Si,,,,
+meta,capa,tabla,linaje,text,Si,,,,
+meta,capa,tabla,extension,"geometry(Polygon,4326)",Si,,,,
+meta,capa,tabla,licencia,text,Si,,,,
+meta,capa,tabla,clasificacion,text,No,,'publica'::text,,"clasificacion = ANY (ARRAY['publica'::text, 'institucional'::text, 'restringida'::text])"
+meta,capa,tabla,id_fuente,integer,Si,FK→doc.fuente_documental,,,
+meta,migracion,tabla,version,text,No,PK,,,
+meta,migracion,tabla,descripcion,text,No,,,,
+meta,migracion,tabla,checksum,character(64),No,,,,
+meta,migracion,tabla,aplicada_en,timestamp with time zone,No,,now(),,
+meta,migracion,tabla,aplicada_por,text,No,,CURRENT_USER,,
+app,api_cliente,tabla,id,uuid,No,PK,gen_random_uuid(),,
+app,api_cliente,tabla,nombre,text,No,UK,,,
+app,api_cliente,tabla,plan,text,No,,,,"plan = ANY (ARRAY['abierto'::text, 'institucional'::text, 'licenciado'::text])"
+app,api_cliente,tabla,limite_rpm,integer,No,,60,,limite_rpm > 0
+app,api_cliente,tabla,api_key_hash,character(64),No,UK,,Se guarda solo el sha256 de la clave; la clave se muestra una unica vez al crearla.,api_key_hash ~ '^[0-9a-f]{64}$'::text
+app,api_cliente,tabla,activo,boolean,No,,true,,
+app,api_cliente,tabla,creado_en,timestamp with time zone,No,,now(),,
+app,bitacora,tabla,id,bigint,No,PK,IDENTIDAD,,
+app,bitacora,tabla,ts,timestamp with time zone,No,,now(),,
+app,bitacora,tabla,usuario_id,uuid,Si,FK→app.usuario,,,
+app,bitacora,tabla,cliente_id,uuid,Si,FK→app.api_cliente,,,
+app,bitacora,tabla,accion,text,No,,,,
+app,bitacora,tabla,recurso,text,Si,,,,
+app,bitacora,tabla,ip_hash,character(64),Si,,,,(ip_hash IS NULL) OR (ip_hash ~ '^[0-9a-f]{64}$'::text)
+app,trabajo_render,tabla,id,uuid,No,PK,gen_random_uuid(),,
+app,trabajo_render,tabla,tipo,text,No,,,,"tipo = ANY (ARRAY['monografia'::text, 'infografia'::text, 'reporte'::text])"
+app,trabajo_render,tabla,parametros,jsonb,No,,'{}'::jsonb,,
+app,trabajo_render,tabla,estado,text,No,,'pendiente'::text,,"estado = ANY (ARRAY['pendiente'::text, 'en_proceso'::text, 'listo'::text, 'error'::text])"
+app,trabajo_render,tabla,url_resultado,text,Si,,,,
+app,trabajo_render,tabla,creado,timestamp with time zone,No,,now(),,
+app,trabajo_render,tabla,terminado,timestamp with time zone,Si,,,,
+app,usuario,tabla,id,uuid,No,PK,gen_random_uuid(),,
+app,usuario,tabla,email,citext,No,UK,,,email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'::citext
+app,usuario,tabla,rol,text,No,,,,"rol = ANY (ARRAY['publico'::text, 'institucional'::text, 'admin'::text, 'licenciatario'::text])"
+app,usuario,tabla,hash_pw,text,No,,,Solo hash Argon2 (el CHECK rechaza cualquier contrasena en claro).,hash_pw ~~ '$argon2%'::text
+app,usuario,tabla,activo,boolean,No,,true,,
+app,usuario,tabla,creado_en,timestamp with time zone,No,,now(),,

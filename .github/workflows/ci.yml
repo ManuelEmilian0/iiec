@@ -1,0 +1,64 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sintaxis-y-datos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Sintaxis de JavaScript
+        run: for f in visor/js/*/*.js visor/js/*/*/*.js visor/tableros/*/*.js; do node --check "$f"; done
+      - name: Sintaxis de Python
+        run: python -m compileall -q -x archivo_debug tools datos/modelos/codigos db/pruebas tests
+      - name: Manifiesto de datos al dia
+        run: python tools/git/manifiesto.py verificar
+
+  visor:
+    runs-on: ubuntu-24.04
+    needs: sintaxis-y-datos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r tests/requirements.txt && python -m playwright install --with-deps chromium
+      - name: Pruebas del visor y de las capas (sin regresiones)
+        run: python -m pytest tests -q
+
+  base-de-datos:
+    runs-on: ubuntu-24.04
+    needs: sintaxis-y-datos
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: iiec_prueba }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: ci
+      IIEC_PSQL: psql -h localhost -U postgres -d iiec_prueba
+      IIEC_POSTGIS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - run: pip install pandas openpyxl shapely pytest
+      - name: Migraciones, carga de datos reales y reglas (con PostGIS real)
+        run: python -m pytest db/pruebas -q
+      - name: El diccionario de datos esta al dia
+        run: |
+          python tools/db/generar_diccionario.py --psql "$IIEC_PSQL" --salida /tmp/docs
+          diff -q /tmp/docs/DER_Diccionario_de_datos.md db/docs/DER_Diccionario_de_datos.md

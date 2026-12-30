@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_08_nissan",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 8, "cve_ent": "01", "marca": "Nissan", "marca_norm": "NISSAN", "centro_nombre": "Ejido Cumbres de Oriente", "centro_tipo": "Zona industrial", "centro_tipo_norm": "Zona industrial", "area_ha": 223.1504, "area_ha_calc": 220.9267, "fecha_sat": "2026-07-23", "satelite": "Airbus", "ids_ue": "1275", "marcas_ue": "NISSAN", "municipios": "Aguascalientes", "cvegeo_mun": "01001", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -102.282039, 21.793574 ], [ -102.276384, 21.792495 ], [ -102.276697, 21.803807 ], [ -102.277099, 21.818833 ], [ -102.286399, 21.820224 ], [ -102.282039, 21.793574 ] ] ] ] } }
+]
+}

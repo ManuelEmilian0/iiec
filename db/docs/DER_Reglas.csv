@@ -1,0 +1,76 @@
+﻿esquema,tabla,tipo,nombre,columnas,definicion
+app,api_cliente,PK,api_cliente_pkey,id,PRIMARY KEY (id)
+app,api_cliente,UNICA,api_cliente_api_key_hash_key,api_key_hash,UNIQUE (api_key_hash)
+app,api_cliente,UNICA,api_cliente_nombre_key,nombre,UNIQUE (nombre)
+app,bitacora,PK,bitacora_pkey,id,PRIMARY KEY (id)
+app,trabajo_render,CHECK,trabajo_render_check,"estado,url_resultado",CHECK (((estado <> 'listo'::text) OR (url_resultado IS NOT NULL)))
+app,trabajo_render,PK,trabajo_render_pkey,id,PRIMARY KEY (id)
+app,usuario,PK,usuario_pkey,id,PRIMARY KEY (id)
+app,usuario,UNICA,usuario_email_key,email,UNIQUE (email)
+cat,estrato,CHECK,estrato_check,"personal_max,personal_min",CHECK (((personal_max IS NULL) OR (personal_max >= personal_min)))
+cat,estrato,CHECK,estrato_check1,"punto_medio_supuesto,personal_min",CHECK ((punto_medio_supuesto >= (personal_min)::numeric))
+cat,estrato,PK,estrato_pkey,estrato_id,PRIMARY KEY (estrato_id)
+cat,estrato,UNICA,estrato_descripcion_key,descripcion,UNIQUE (descripcion)
+cat,familia_proveeduria,PK,familia_proveeduria_pkey,familia_id,PRIMARY KEY (familia_id)
+cat,familia_proveeduria,UNICA,familia_proveeduria_nombre_key,nombre,UNIQUE (nombre)
+cat,industria_agrupada,PK,industria_agrupada_pkey,codigo,PRIMARY KEY (codigo)
+cat,ipc,PK,ipc_pkey,ipc_id,PRIMARY KEY (ipc_id)
+cat,ipc,UNICA,ipc_nombre_ipc_key,nombre_ipc,UNIQUE (nombre_ipc)
+cat,ipc_familia,PK,ipc_familia_pkey,"ipc_id,familia_id","PRIMARY KEY (ipc_id, familia_id)"
+cat,nivel_institucional,CHECK,nivel_institucional_check,"score_max,score_min",CHECK (((score_max >= score_min) AND (score_max <= 6)))
+cat,nivel_institucional,PK,nivel_institucional_pkey,codigo,PRIMARY KEY (codigo)
+cat,nivel_institucional,UNICA,nivel_institucional_orden_key,orden,UNIQUE (orden)
+cat,scian_nodo,CHECK,scian_nodo_check,"nivel,codigo",CHECK ((((nivel = 'sector'::text) AND (length((codigo)::text) = 2)) OR ((nivel = 'subsector'::text) AND (length((codigo)::text) = 3)) OR ((nivel = 'rama'::text) AND (length((codigo)::text) = 4)) OR ((nivel = 'subrama'::text) AND (length((codigo)::text) = 5)) OR ((nivel = 'clase'::text) AND (length((codigo)::text) = 6))))
+cat,scian_nodo,CHECK,scian_nodo_check1,"padre,codigo","CHECK (((padre IS NULL) OR ((length((padre)::text) = (length((codigo)::text) - 1)) AND (""left""((codigo)::text, length((padre)::text)) = (padre)::text))))"
+cat,scian_nodo,PK,scian_nodo_pkey,codigo,PRIMARY KEY (codigo)
+cat,tier,PK,tier_pkey,tier_id,PRIMARY KEY (tier_id)
+cat,tier,UNICA,tier_nombre_key,nombre,UNIQUE (nombre)
+doc,fuente_documental,PK,fuente_documental_pkey,id_fuente,PRIMARY KEY (id_fuente)
+emp,empresa_grupo,PK,empresa_grupo_pkey,id_empresa,PRIMARY KEY (id_empresa)
+emp,empresa_grupo,UNICA,empresa_grupo_nombre_corporativo_key,nombre_corporativo,UNIQUE (nombre_corporativo)
+emp,evidencia_registro,PK,evidencia_registro_pkey,id_evidencia,PRIMARY KEY (id_evidencia)
+emp,evidencia_registro,UNICA,evidencia_registro_id_ue_fuente_key,"id_ue,fuente","UNIQUE (id_ue, fuente)"
+emp,ue_correccion,CHECK,ue_correccion_check,"valor_original,valor_corregido",CHECK ((valor_original <> valor_corregido))
+emp,ue_correccion,PK,ue_correccion_pkey,id_correccion,PRIMARY KEY (id_correccion)
+emp,ue_familia,PK,ue_familia_pkey,"id_ue,familia_id","PRIMARY KEY (id_ue, familia_id)"
+emp,ue_tier,PK,ue_tier_pkey,"id_ue,tier_id","PRIMARY KEY (id_ue, tier_id)"
+emp,unidad_economica,CHECK,unidad_economica_check,"origen,scian,estrato_id,cvegeo_mun,geom,industria_agrupada",CHECK (((origen <> 'DENUE_ENRIQUECIDO'::text) OR ((scian IS NOT NULL) AND (estrato_id IS NOT NULL) AND (cvegeo_mun IS NOT NULL) AND (geom IS NOT NULL) AND (industria_agrupada IS NOT NULL))))
+emp,unidad_economica,PK,unidad_economica_pkey,id_ue,PRIMARY KEY (id_ue)
+emp,unidad_economica,UNICA,unidad_economica_clee_key,clee,UNIQUE (clee)
+geo,entidad,PK,entidad_pkey,cve_ent,PRIMARY KEY (cve_ent)
+geo,municipio,CHECK,municipio_check,"cvegeo_mun,cve_ent,cve_mun",CHECK (((cvegeo_mun)::text = ((cve_ent)::text || (cve_mun)::text)))
+geo,municipio,PK,municipio_pkey,cvegeo_mun,PRIMARY KEY (cvegeo_mun)
+geo,region,PK,region_pkey,region_id,PRIMARY KEY (region_id)
+geo,region,UNICA,region_nombre_key,nombre,UNIQUE (nombre)
+meta,archivo_datos,CHECK,archivo_datos_check,"deriva_de,ruta",CHECK ((deriva_de IS DISTINCT FROM ruta))
+meta,archivo_datos,PK,archivo_datos_pkey,ruta,PRIMARY KEY (ruta)
+meta,calidad_resultado,PK,calidad_resultado_pkey,"capa_id,prueba_id,fecha","PRIMARY KEY (capa_id, prueba_id, fecha)"
+meta,capa,PK,capa_pkey,capa_id,PRIMARY KEY (capa_id)
+meta,migracion,PK,migracion_pkey,version,PRIMARY KEY (version)
+oem,contexto,PK,contexto_pkey,"id_ue,dimension","PRIMARY KEY (id_ue, dimension)"
+oem,contexto_fuente,PK,contexto_fuente_pkey,"id_ue,dimension,id_fuente","PRIMARY KEY (id_ue, dimension, id_fuente)"
+oem,evaluacion_urbana,PK,evaluacion_urbana_pkey,"id_ue,criterio","PRIMARY KEY (id_ue, criterio)"
+oem,inversion,CHECK,inversion_check,"monto,moneda",CHECK (((monto IS NULL) = (moneda IS NULL)))
+oem,inversion,PK,inversion_pkey,id_inversion,PRIMARY KEY (id_inversion)
+oem,oem_modelo,PK,oem_modelo_pkey,"id_ue,modelo,tren_motriz","PRIMARY KEY (id_ue, modelo, tren_motriz)"
+oem,oem_planta,CHECK,oem_planta_verificacion_completa,"alerta_identidad_nivel,verificacion_nota,verificado_por,verificado_en",CHECK (((alerta_identidad_nivel IS DISTINCT FROM 'VERIFICADO_HUMANO'::text) OR ((verificacion_nota IS NOT NULL) AND (verificado_por IS NOT NULL) AND (verificado_en IS NOT NULL))))
+oem,oem_planta,PK,oem_planta_pkey,id_ue,PRIMARY KEY (id_ue)
+oem,planta_poligono,CHECK,planta_poligono_check,"revisado_por,revisado_en",CHECK (((revisado_por IS NULL) OR (revisado_en IS NOT NULL)))
+oem,planta_poligono,CHECK,planta_poligono_decision_con_responsable,"decision_nota,revisado_por",CHECK (((decision_nota IS NULL) OR (revisado_por IS NOT NULL)))
+oem,planta_poligono,PK,planta_poligono_pkey,"id_ue,fid_poligono","PRIMARY KEY (id_ue, fid_poligono)"
+oem,poligono_planta,PK,poligono_planta_pkey,fid_poligono,PRIMARY KEY (fid_poligono)
+oem,uso_suelo_serie,PK,uso_suelo_serie_pkey,"id_ue,serie","PRIMARY KEY (id_ue, serie)"
+red,corrida_modelo,CHECK,corrida_modelo_check,"estado,version_codigo,hash_insumos,beta_t1_oem,beta_t2_t1,beta_t3_t2,epsilon_km,max_iter,tolerancia,metodo_calibracion",CHECK (((estado = 'legado_sin_parametros'::text) OR ((version_codigo IS NOT NULL) AND (hash_insumos IS NOT NULL) AND (beta_t1_oem IS NOT NULL) AND (beta_t2_t1 IS NOT NULL) AND (beta_t3_t2 IS NOT NULL) AND (epsilon_km IS NOT NULL) AND (max_iter IS NOT NULL) AND (tolerancia IS NOT NULL) AND (metodo_calibracion IS NOT NULL))))
+red,corrida_modelo,PK,corrida_modelo_pkey,id_corrida,PRIMARY KEY (id_corrida)
+red,corrida_modelo,UNICA,corrida_modelo_nombre_key,nombre,UNIQUE (nombre)
+red,enlace_inferido,CHECK,enlace_inferido_check,"id_proveedor,id_comprador",CHECK ((id_proveedor <> id_comprador))
+red,enlace_inferido,CHECK,enlace_inferido_check1,"tier_comprador,tier_proveedor",CHECK ((tier_comprador = (tier_proveedor - 1)))
+red,enlace_inferido,CHECK,enlace_inferido_check2,"flujo_p05,flujo_p95,flujo_estimado",CHECK (((flujo_p05 IS NULL) OR (flujo_p95 IS NULL) OR ((flujo_p05 <= flujo_estimado) AND (flujo_estimado <= flujo_p95))))
+red,enlace_inferido,PK,enlace_inferido_pkey,"id_corrida,id_proveedor,id_comprador","PRIMARY KEY (id_corrida, id_proveedor, id_comprador)"
+red,metrica_nodo,PK,metrica_nodo_pkey,"id_corrida,id_ue","PRIMARY KEY (id_corrida, id_ue)"
+red,mip_coeficiente,CHECK,mip_coeficiente_check,"scian_proveedor,scian_comprador",CHECK (((scian_proveedor)::text <> (scian_comprador)::text))
+red,mip_coeficiente,PK,mip_coeficiente_pkey,id_coef,PRIMARY KEY (id_coef)
+red,mip_coeficiente,UNICA,mip_coeficiente_scian_proveedor_scian_comprador_anio_mip_key,"scian_proveedor,scian_comprador,anio_mip","UNIQUE (scian_proveedor, scian_comprador, anio_mip)"
+red,vinculo_conocido,CHECK,vinculo_conocido_check,"id_proveedor,id_comprador",CHECK ((id_proveedor <> id_comprador))
+red,vinculo_conocido,PK,vinculo_conocido_pkey,id_vinculo,PRIMARY KEY (id_vinculo)
+red,vinculo_conocido,UNICA,vinculo_conocido_id_proveedor_id_comprador_id_fuente_key,"id_proveedor,id_comprador,id_fuente","UNIQUE (id_proveedor, id_comprador, id_fuente)"
