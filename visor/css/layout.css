@@ -1,0 +1,614 @@
+/* =========================================
+   1. RESET Y ESTILOS GENERALES
+   ========================================= */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Noto Sans", sans-serif;
+  background-color: #333;
+  color: #eee;
+  overflow: hidden;
+  /* IMPORTANTE: Evita scroll en toda la página */
+}
+
+/* =========================================
+   2. ENCABEZADO Y NAVEGACIÓN
+   ========================================= */
+
+/* Barra de Navegación principal - Altura: 40px */
+#nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  background: #003366;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+.nav-buttons-container {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.nav-button {
+  background: none;
+  border: none;
+  padding: 0 10px;
+  height: 40px;
+  line-height: 40px;
+  color: #ccc;
+  cursor: pointer;
+  font-weight: 700;
+  font-family: "Noto Sans", sans-serif;
+  font-size: 12px;
+  text-transform: uppercase;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.nav-button:hover {
+  color: #fff;
+  border-bottom-color: #555;
+}
+
+.nav-button.active {
+  color: #fff;
+  border-bottom-color: #a50f15;
+}
+
+/* =========================================
+   3. CONTENEDOR PRINCIPAL
+   ========================================= */
+#main-container {
+  padding-top: 40px;
+  /* Espacio solo para nav-bar */
+  height: 100vh;
+  /* Ocupa toda la altura */
+  box-sizing: border-box;
+  position: relative;
+  background-color: #222;
+}
+
+.main-content-panel {
+  display: none;
+  /* Se activa con JS */
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow-y: auto;
+  /* Permite scroll en secciones de texto */
+}
+
+.active-panel {
+  display: block;
+}
+
+/* --- CORRECCIÓN CRÍTICA PARA EL MAPA --- */
+/* Esto obliga al mapa a ocupar todo el espacio disponible sin colapsar */
+#inicio {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* El mapa no debe tener scrollbars nativos */
+}
+
+#map {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background: #222;
+  z-index: 1;
+}
+
+/* =========================================
+   4. ESTRUCTURA DE PANELES (FIXED LAYOUT)
+   ========================================= */
+
+/* --- CONTENEDOR IZQUIERDO: CONTROLES --- */
+/* BUG-01: ancho único del panel lateral y de su pestaña. 450 px en escritorio;
+   en pantallas angostas deja 32 px libres para que la pestaña (30 px) siga visible. */
+:root {
+  --sidebar-w: min(450px, calc(100vw - 32px));
+}
+
+#left-sidebar-container {
+  position: absolute;
+  top: 40px;
+  /* Comienza justo debajo de la barra de navegación que mide 40px */
+  left: 0;
+  /* Pegado al borde */
+  width: var(--sidebar-w) !important;
+  /* Ancho del panel (450 px en escritorio; ver --sidebar-w) */
+  bottom: 0;
+  /* Ocupa hasta abajo */
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  /* Separación vertical de las cajas */
+  padding: 5px 15px 15px 15px; /* Reducido el padding superior de 15px a 5px */
+  background: rgba(35, 35, 35, 0.95);
+  /* Fondo sólido semitransparente oscuro */
+  backdrop-filter: blur(5px);
+  border-right: 1px solid #444;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.8);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden; /* Oculta cualquier barra horizontal residual */
+  /* Habilita scroll vertical en todo el panel */
+  pointer-events: auto;
+  /* Bloquea clicks hacia el mapa debajo de él */
+}
+
+/* --- CONTENEDOR DERECHO: RESULTADOS --- */
+#right-sidebar-container {
+  display: none;
+  /* Inactivado ya que paneles se movieron a la izquierda */
+}
+
+/* --- CAJAS (Dashboard Boxes) --- */
+.dashboard-box,
+.control-box {
+  background: transparent; /* Mismo fondo del sidebar */
+  color: #fff;
+  padding: 12px 0; /* Padding horizontal removido para abarcar todo el ancho */
+  border-radius: 0; /* Sin esquinas redondeadas */
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15); /* Línea gris divisoria horizontal */
+  box-shadow: none; /* Sin sombras */
+  pointer-events: auto;
+  /* Reactiva clicks */
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  /* Evita que se aplasten si es posible */
+}
+
+/* Permitir que el recuadro de gráficas adopte tamaño natural */
+
+
+.dashboard-box::-webkit-scrollbar,
+.control-box::-webkit-scrollbar {
+  width: 4px; /* Barra delgada */
+}
+
+.dashboard-box::-webkit-scrollbar-track,
+.control-box::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.dashboard-box::-webkit-scrollbar-thumb,
+.control-box::-webkit-scrollbar-thumb {
+  background: #0277bd; /* Azul guardado */
+  border-radius: 4px;
+}
+
+.dashboard-box::-webkit-scrollbar-thumb:hover,
+.control-box::-webkit-scrollbar-thumb:hover {
+  background: #002b56;
+}
+
+/* Scroll global del panel de contenido muy llamativo */
+#content-sidebar-column::-webkit-scrollbar {
+  width: 4px; /* Barra delgada */
+}
+
+#content-sidebar-column::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+}
+
+#content-sidebar-column::-webkit-scrollbar-thumb {
+  background: #0277bd; /* Azul guardado en el estilo hover del toggle */
+  border-radius: 4px;
+  box-shadow: 0 0 4px rgba(2, 119, 189, 0.8);
+}
+
+#content-sidebar-column::-webkit-scrollbar-thumb:hover {
+  background: #002b56; /* Azul oscuro */
+}
+
+/* Títulos */
+.panel-title,
+#stats-title-text {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  color: #dfc16f;
+  padding-bottom: 5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  /* Centrar todos los subtítulos */
+  width: 100%;
+  display: inline-block;
+}
+
+#filter-title {
+  margin: 0 0 2px 0; /* Margen inferior muy reducido para compactar */
+  font-size: 14px;
+  color: #dfc16f;
+  padding-bottom: 5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  width: 100%;
+  display: inline-block;
+}
+
+.toggleable {
+  cursor: pointer;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  position: relative;
+  /* Clave para que la flecha flote al borde */
+}
+
+.drop-arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+  font-size: 16px; /* Más grandes para que se noten */
+  font-weight: bold;
+  color: #aaa;
+  position: absolute;
+  /* Arroja la flecha al extremo derecho con una separación del borde */
+  right: 15px; /* Movido más a la izquierda */
+}
+
+.toggleable:hover {
+  filter: brightness(1.2);
+}
+
+/* Scroll interno para filtros - Removido el comportamiento de scroll aquí para pasarlo al panel global */
+#filter-buttons-container {
+  padding-right: 5px;
+}
+
+/* Botones de Escala */
+.scale-icons-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px; /* Separación horizontal en fila */
+  margin-top: 5px;
+  position: relative; /* Clave para posicionar la línea detrás */
+}
+
+.scale-icons-container::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 1px;
+  border-top: 1px dotted rgba(255, 255, 255, 0.3); /* Línea punteada horizontal detrás */
+  z-index: 0; /* Por detrás de los botones */
+  pointer-events: none;
+}
+
+.scale-btn {
+  width: 72px; /* Ancho fijo para que no parezcan rectángulos largos */
+  height: 48px; /* Alto original restaurado */
+  background: #002b56;
+  color: #ddd;
+  border: 1px solid #444;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: all 0.2s;
+  padding: 4px;
+  gap: 2px;
+  position: relative; /* Asegura el contexto de apilamiento */
+  z-index: 1; /* Por encima de la línea punteada */
+}
+
+.scale-btn svg,
+.scale-btn img {
+  width: 20px; /* Iconos originales */
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.scale-btn span {
+  font-size: 8px; /* Texto original */
+  font-weight: bold;
+  text-align: center;
+  line-height: 1;
+}
+
+.scale-btn:hover {
+  background: #004080;
+  color: #fff;
+  border-color: #aaa;
+}
+
+.scale-btn.active {
+  background: #d59f0f;
+  color: #222;
+  border-color: #d59f0f;
+  box-shadow: 0 0 10px rgba(213, 159, 15, 0.5);
+}
+
+/* Colorea el mapa de México en negro cuando está activo (filtro invert 0) */
+.scale-btn.active img {
+  filter: invert(0) !important;
+}
+
+.filter-item-wrapper {
+  display: block;
+  width: 100%;
+}
+
+.filter-item-wrapper + .filter-item-wrapper {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.filter-item-wrapper:has(> [style*="display: none"]),
+.filter-item-wrapper:has(> [style*="display:none"]) {
+  display: none;
+}
+
+#filter-container-box,
+#metro-zm-box,
+#metro-acc-box,
+#metro-vuln-box {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0 0 10px 0; /* Padding compacto de 10px/20px a 0px/10px */
+  margin-bottom: 5px; /* Reducido de 10px a 5px */
+}
+
+#scale-box {
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.15); /* mantiene línea sutil punteada horizontal */
+}
+
+/* Botones de Filtro (Unificados) */
+.dynamic-filter-btn {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 8px;
+  background: #333;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.dynamic-filter-btn:hover {
+  background: #555;
+  border-color: #aaa;
+}
+
+.dynamic-filter-btn.active {
+  background: #a50f15;
+  border-color: #fff;
+  font-weight: bold;
+}
+
+/* Menú Select Desplegable */
+.dynamic-filter-select {
+  display: block;
+  width: 100%;
+  margin: 2px 0 10px 0; /* Margen superior reducido de 10px a 2px */
+  padding: 10px;
+  background: #333;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  font-family: "Noto Sans", sans-serif;
+  box-sizing: border-box;
+  outline: none;
+  appearance: none;
+  /* Estilo nativo oculto */
+  background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+  background-repeat: no-repeat;
+  background-position-x: 95%;
+  background-position-y: 5px;
+}
+
+.dynamic-filter-select:hover {
+  background-color: #444;
+  border-color: #aaa;
+}
+
+.dynamic-filter-select:focus {
+  border-color: #008cff;
+}
+
+.dynamic-filter-select option {
+  background: #222;
+  color: #eee;
+  padding: 5px;
+}
+
+.back-btn {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: #555;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.back-btn:hover {
+  background: #777;
+}
+
+/* Reglas específicas de marco-legal-box se heredan ahora de .dashboard-box */
+
+/* Botón de Descarga */
+.download-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s;
+}
+
+.download-btn:hover {
+  background: #1b5e20;
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+  width: 4px; /* Barra delgada */
+}
+
+::-webkit-scrollbar-track {
+  background: #222;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0277bd; /* Azul guardado */
+  border-radius: 3px;
+}
+
+/* Estilos personalizados para controles de opacidad (input range) */
+input[type="range"] {
+  accent-color: #e4e3ba;
+  background-color: #040835;
+  height: 4px; /* Línea más delgada */
+  border-radius: 2px;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+/* Elementos que solo deben verse con sesión iniciada (checkAuthUI, en
+   auth.js, alterna esto a flex/block) — antes ningún elemento del HTML
+   usaba esta clase, así que quedaba sin efecto. */
+.auth-hidden {
+  display: none;
+}
+
+/* --- MODAL DE INICIO DE SESIÓN (index.html, #login-modal) ---
+   Estas clases no tenían NINGUNA regla CSS en todo el proyecto — el modal
+   "abría" (openLoginModal() solo hacía display:none -> flex) pero sin
+   position:fixed/z-index/fondo quedaba metido en el flujo normal del
+   documento, invisible o descolocado en la práctica. Por eso el botón de
+   inicio de sesión parecía "no hacer nada" al hacer clic. */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  position: relative;
+  background: #1a1a1a;
+  border: 1px solid #00e5ff;
+  border-radius: 8px;
+  padding: 24px 28px;
+  width: 90%;
+  max-width: 340px;
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.35);
+  font-family: "Noto Sans", sans-serif;
+}
+
+.modal-content .close-btn {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  color: #aaa;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.modal-content .close-btn:hover {
+  color: #fff;
+}
+
+.modal-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 9px 10px;
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+  font-family: "Noto Sans", sans-serif;
+}
+
+.modal-input:focus {
+  outline: none;
+  border-color: #00e5ff;
+}
+
+.modal-submit-btn {
+  width: 100%;
+  padding: 10px;
+  background: #0277bd;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.modal-submit-btn:hover {
+  background: #00a3d9;
+}
+
+/* =========================================
+   (comentario previo sin cerrar — cerrado aquí, no tenía contenido) */

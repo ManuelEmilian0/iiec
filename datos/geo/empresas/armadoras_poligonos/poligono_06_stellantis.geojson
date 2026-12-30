@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_06_stellantis",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 6, "cve_ent": "05", "marca": "Stellantis", "marca_norm": "STELLANTIS", "centro_nombre": "Agua nueva Saltillo", "centro_tipo": "Colonia", "centro_tipo_norm": "Colonia", "area_ha": 603.083, "area_ha_calc": 597.0667, "fecha_sat": "2025-12-22", "satelite": "Airbus", "ids_ue": "1610", "marcas_ue": "STELLANTIS", "municipios": "Saltillo", "cvegeo_mun": "05030", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -101.110013, 25.279946 ], [ -101.112293, 25.279178 ], [ -101.113142, 25.278774 ], [ -101.1135, 25.278369 ], [ -101.114037, 25.277884 ], [ -101.114439, 25.277318 ], [ -101.114975, 25.27655 ], [ -101.115736, 25.276105 ], [ -101.116272, 25.275782 ], [ -101.118329, 25.275014 ], [ -101.124499, 25.273194 ], [ -101.131116, 25.271011 ], [ -101.131742, 25.270688 ], [ -101.13192, 25.270162 ], [ -101.132189, 25.269758 ], [ -101.129551, 25.260701 ], [ -101.130534, 25.260458 ], [ -101.128344, 25.253948 ], [ -101.104066, 25.260499 ], [ -101.099372, 25.268868 ], [ -101.098791, 25.272871 ], [ -101.110013, 25.279946 ] ] ] ] } }
+]
+}

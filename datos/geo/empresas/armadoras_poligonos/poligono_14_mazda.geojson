@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_14_mazda",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 14, "cve_ent": "11", "marca": "Mazda", "marca_norm": "MAZDA", "centro_nombre": "Complejo Ind. Salamanca", "centro_tipo": "Parque industrial", "centro_tipo_norm": "Parque industrial", "area_ha": 315.8409, "area_ha_calc": 313.2184, "fecha_sat": "2025-04-03", "satelite": "Airbus", "ids_ue": "1994", "marcas_ue": "MAZDA", "municipios": "Salamanca", "cvegeo_mun": "11027", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -101.246675, 20.620276 ], [ -101.243232, 20.614669 ], [ -101.250654, 20.613037 ], [ -101.233485, 20.598682 ], [ -101.232099, 20.607889 ], [ -101.231071, 20.60814 ], [ -101.229417, 20.608224 ], [ -101.224812, 20.60814 ], [ -101.231071, 20.617933 ], [ -101.235855, 20.620694 ], [ -101.246675, 20.620276 ] ] ] ] } }
+]
+}

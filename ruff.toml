@@ -1,0 +1,7 @@
+# Reglas de ruff del repositorio; se ejecuta con: ruff check tools db tests
+# tools/archivo_debug son scripts de un solo uso archivados tal cual (ver su LEEME.md): no se corrigen ni se revisan.
+extend-exclude = ["tools/archivo_debug"]
+
+[lint]
+select = ["E", "W", "F", "B", "SIM", "UP", "C4"]
+ignore = ["E501", "B905", "C408", "UP031"]

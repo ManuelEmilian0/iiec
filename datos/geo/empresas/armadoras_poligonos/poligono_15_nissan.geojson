@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_15_nissan",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 15, "cve_ent": "15", "marca": "Nissan", "marca_norm": "NISSAN", "centro_nombre": "Parque Industrial Toluca", "centro_tipo": "Parque industrial", "centro_tipo_norm": "Parque industrial", "area_ha": 491.2859, "area_ha_calc": 488.586, "fecha_sat": "2025-12-11", "satelite": "Airbus", "ids_ue": "1280", "marcas_ue": "NISSAN", "municipios": "Toluca", "cvegeo_mun": "15106", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -99.561401, 19.309288 ], [ -99.572981, 19.304098 ], [ -99.572355, 19.300975 ], [ -99.580425, 19.301598 ], [ -99.581811, 19.302231 ], [ -99.583107, 19.300036 ], [ -99.582973, 19.28763 ], [ -99.556148, 19.286955 ], [ -99.561401, 19.309288 ] ] ] ] } }
+]
+}

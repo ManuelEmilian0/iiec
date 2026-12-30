@@ -1,0 +1,5 @@
+id_ue,nombre,cvegeo_mun,latitud,longitud_original,longitud_corregida,verificacion,accion
+0898,HONEYWELL,08037,31.7299786,-106418003,-106.418003,un unico candidato dentro de Mexico y dentro del municipio,CORREGIDA
+0899,HONEYWELL,08037,31.7299599,-106417618,-106.417618,un unico candidato dentro de Mexico y dentro del municipio,CORREGIDA
+0900,HONEYWELL,08037,31.6280827,-106386006,-106.386006,un unico candidato dentro de Mexico y dentro del municipio,CORREGIDA
+1306,PANASONIC,02002,32.59482921,-11541864361,-115.41864361,un unico candidato dentro de Mexico y dentro del municipio,CORREGIDA

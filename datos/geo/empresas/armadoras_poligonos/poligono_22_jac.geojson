@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_22_jac",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 22, "cve_ent": "13", "marca": "Jac", "marca_norm": "JAC", "centro_nombre": "Ciudad Sahagun", "centro_tipo": "Corredor industrial", "centro_tipo_norm": "Corredor industrial", "area_ha": 225.184, "area_ha_calc": 223.6985, "fecha_sat": "2025-03-20", "satelite": "Airbus", "ids_ue": "716", "marcas_ue": "JAC", "municipios": "Tepeapulco", "cvegeo_mun": "13061", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -98.596743, 19.765634 ], [ -98.601393, 19.757807 ], [ -98.601751, 19.757092 ], [ -98.601997, 19.756251 ], [ -98.602287, 19.755241 ], [ -98.602511, 19.754147 ], [ -98.602399, 19.752421 ], [ -98.602265, 19.751159 ], [ -98.600543, 19.75139 ], [ -98.599873, 19.748192 ], [ -98.592563, 19.750065 ], [ -98.594463, 19.754062 ], [ -98.592227, 19.754588 ], [ -98.591557, 19.754315 ], [ -98.588651, 19.753936 ], [ -98.588315, 19.757366 ], [ -98.586661, 19.768474 ], [ -98.589768, 19.767779 ], [ -98.596743, 19.765634 ] ] ] ] } }
+]
+}

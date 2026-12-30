@@ -7,7 +7,7 @@
     <title>Geovisualizador Multiescalar</title>
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="icon" href="assets/favicon_multiescalar.png" type="image/png">
+    <link rel="icon" href="visor/img/iconos/favicon_multiescalar.png" type="image/png">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css" />
     <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.min.js"></script>
@@ -16,27 +16,36 @@
     <script
         src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <!-- Monografía en PDF (v0.4.0): jsPDF 2.5.1 fijado; si no carga, el cuestionario lo avisa y el resto del visor sigue igual. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+    <!-- Portada 3D (v0.4.0): three.js r128 fijado; si no carga, la portada cae a las partículas de siempre. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+    <script src="visor/js/nucleo/portada3d.js?v=1.0" defer></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=1.8">
+    <link rel="stylesheet" href="visor/css/style.css?v=2.1">
 </head>
 
 <body>
     <!-- SPLASH SCREEN / PORTADA -->
     <div id="splash-screen">
         <canvas id="splash-canvas"></canvas>
+        <div id="splash-3d" aria-hidden="true"></div>
         <div class="splash-overlay"></div>
-        <div class="splash-content">
+        <aside id="splash-hud-importa" class="splash-hud splash-hud-izq" aria-label="Insumos que México importa"></aside>
+        <aside id="splash-hud-exporta" class="splash-hud splash-hud-der" aria-label="Insumos que México exporta"></aside>
+        <p id="splash-fuente" class="splash-fuente"></p>
+        <div class="splash-content compacta">
             <div class="splash-logos">
                 <a href="https://www.unam.mx/" target="_blank">
-                    <img src="assets/logo_unam.png" alt="UNAM" class="splash-logo">
+                    <img src="visor/img/logos/logo_unam.png" alt="UNAM" class="splash-logo">
                 </a>
                 <a href="https://www.iiec.unam.mx/" target="_blank">
-                    <img src="assets/logo_iiec.png" alt="IIEc" class="splash-logo" style="margin-left: 30px;">
+                    <img src="visor/img/logos/logo_iiec.png" alt="IIEc" class="splash-logo" style="margin-left: 30px;">
                 </a>
             </div>
             <h1 class="splash-title">Atlas de inteligencia multiescalar</h1>
@@ -95,11 +104,13 @@
         const canvas = document.getElementById('splash-canvas');
         let ctx = null;
         let particlesArray = [];
-        let splashAnimId;
         const colors = ['#0277bd', '#d59f0f']; // Azul y Dorado
         const mouse = { x: null, y: null, radius: 75 };
 
-        if (canvas) {
+        // v0.4.0: las partículas son ahora el RESPALDO de la portada 3D (sin WebGL, sin three.js o sin datos).
+        window.iniciarParticulasSplash = function () {
+            if (!canvas || window._particulasIniciadas) return;
+            window._particulasIniciadas = true;
             ctx = canvas.getContext('2d');
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -175,7 +186,7 @@
 
             function animateParticles() {
                 if (!canvas) return;
-                splashAnimId = requestAnimationFrame(animateParticles);
+                window.splashAnimId = requestAnimationFrame(animateParticles);
                 ctx.clearRect(0, 0, innerWidth, innerHeight);
                 for (let i = 0; i < particlesArray.length; i++) {
                     particlesArray[i].update();
@@ -213,7 +224,15 @@
             }
             initParticles();
             animateParticles();
-        }
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!(window.Portada3D && window.Portada3D.iniciar())) {
+                var splash = document.getElementById('splash-screen');
+                if (splash) splash.classList.add('splash-sin-3d');
+                window.iniciarParticulasSplash();
+            }
+        });
 
         // Fin de la lógica animada
 
@@ -222,7 +241,10 @@
             if (splash) {
                 splash.style.opacity = '0';
                 setTimeout(() => {
+                    // BUG-07: splashAnimId era `let` (no colgaba de window) y el ciclo de partículas seguía corriendo
+                    // sobre el lienzo ya quitado; ahora se cancela de verdad, y también la escena 3D.
                     if (window.splashAnimId) cancelAnimationFrame(window.splashAnimId);
+                    if (window.Portada3D) window.Portada3D.detener();
                     splash.remove();
                 }, 600);
             }
@@ -234,6 +256,8 @@
             <button class="nav-button active" onclick="showSection('inicio')">Inicio</button>
             <button class="nav-button" onclick="showSection('marco')">Marco Teórico</button>
             <button class="nav-button" onclick="showSection('metodologia')">Metodología</button>
+            <button class="nav-button" id="nav-monografia" title="Generar la monografía (PDF de una hoja) de la vista que elijas" onclick="AppMonografia.abrir()">Monografía</button>
+            <button class="nav-button" id="nav-manual" title="Manual operativo: cómo generar la monografía y consultar la infografía" onclick="ManualOperativo.iniciar()">Manual operativo</button>
             <button class="nav-button" onclick="showSection('contacto')">Contacto</button>
             <!-- El "?" del manual de uso se inyecta aquí (onboarding.js, justo
                  después de este botón "Contacto"). -->
@@ -262,33 +286,40 @@
             <div id="map" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2;"></div>
 
             <!-- MODULOS DATOS DUROS CONTAINER -->
-            <div id="modulos-container"
+            <div id="modulos-container" class="modulos-plegado"
                 style="position: absolute; bottom: 200px; right: 47.5px; z-index: 1000; pointer-events: none; display: flex; flex-direction: column; gap: 10px; align-items: center; display: none;">
                 <div class="modulo-card"
                     style="width: 75px; height: 75px; border-radius: 50%; border: 2px solid #00e5ff; box-shadow: 0 0 10px rgba(0,229,255,0.4); background: rgba(17,17,17,0.85); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; font-family: 'Noto Sans'; pointer-events: auto;">
                     <span
                         style="font-size: 8px; color: #aaa; text-transform: uppercase; line-height: 1.1; margin-bottom: 3px;">Social<br>Población</span>
-                    <strong id="val-mod-social" style="font-size: 12px; color: #00e5ff;">---</strong>
+                    <strong id="val-mod-social" style="font-size: 12px; color: #00e5ff;"></strong>
                 </div>
                 <div class="modulo-card"
                     style="width: 75px; height: 75px; border-radius: 50%; border: 2px solid #00e5ff; box-shadow: 0 0 10px rgba(0,229,255,0.4); background: rgba(17,17,17,0.85); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; font-family: 'Noto Sans'; pointer-events: auto;">
                     <span
                         style="font-size: 8px; color: #aaa; text-transform: uppercase; line-height: 1.1; margin-bottom: 3px;">Económico<br>PIB
                         Estatal</span>
-                    <strong id="val-mod-eco" style="font-size: 11px; color: #00e5ff;">---</strong>
+                    <strong id="val-mod-eco" style="font-size: 11px; color: #00e5ff;"></strong>
                 </div>
                 <div class="modulo-card"
                     style="width: 75px; height: 75px; border-radius: 50%; border: 2px solid #00e5ff; box-shadow: 0 0 10px rgba(0,229,255,0.4); background: rgba(17,17,17,0.85); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; font-family: 'Noto Sans'; pointer-events: auto;">
                     <span
                         style="font-size: 8px; color: #aaa; text-transform: uppercase; line-height: 1.1; margin-bottom: 3px;">Ambiental<br>Suelo</span>
-                    <strong id="val-mod-amb" style="font-size: 11px; color: #00e5ff;">---</strong>
+                    <strong id="val-mod-amb" style="font-size: 11px; color: #00e5ff;"></strong>
                 </div>
                 <div class="modulo-card"
                     style="width: 75px; height: 75px; border-radius: 50%; border: 2px solid #00e5ff; box-shadow: 0 0 10px rgba(0,229,255,0.4); background: rgba(17,17,17,0.85); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; font-family: 'Noto Sans'; pointer-events: auto;">
                     <span
                         style="font-size: 8px; color: #aaa; text-transform: uppercase; line-height: 1.1; margin-bottom: 3px;">Exportación<br>Total</span>
-                    <strong id="val-mod-exp" style="font-size: 11px; color: #00e5ff;">---</strong>
+                    <strong id="val-mod-exp" style="font-size: 11px; color: #00e5ff;"></strong>
                 </div>
+                <!-- Botón para expandir/comprimir las esferas. Arrancan PLEGADAS: solo se ve este botón
+                     (v0.4.0); alternarModulos() vive en escala_global.js. -->
+                <button id="modulos-toggle" class="modulos-toggle" type="button" aria-controls="modulos-container"
+                    aria-expanded="false" title="Mostrar datos duros" onclick="alternarModulos()">
+                    <span class="modulos-toggle-icono" aria-hidden="true">&#9650;</span>
+                    <span class="modulos-toggle-texto">Datos duros</span>
+                </button>
             </div>
 
             <!-- MINIMAP CONTAINER -->
@@ -434,14 +465,14 @@
                         style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-bottom: 30px;">
                         <div
                             style="flex: 1 1 calc(50% - 20px); text-align: center; background: rgba(20,20,20,0.8); padding: 10px; border-radius: 8px; border: 1px solid #333;">
-                            <img src="assets/Modelo_Comunicaci%C3%B3n_Cartografica.png"
+                            <img src="visor/img/modelos/Modelo_Comunicacion_Cartografica.png"
                                 alt="Modelo Comunicación Cartográfica" style="max-width: 100%; border-radius: 4px;">
                             <p style="color: #ccc; font-size: 12px; margin-top: 10px; font-weight: bold;">Modelo de
                                 Comunicación Cartográfica</p>
                         </div>
                         <div
                             style="flex: 1 1 calc(50% - 20px); text-align: center; background: rgba(20,20,20,0.8); padding: 10px; border-radius: 8px; border: 1px solid #333;">
-                            <img src="assets/Proceso%20de%20Geointeligencia%20Multiescalar.png"
+                            <img src="visor/img/modelos/Proceso_de_Geointeligencia_Multiescalar.png"
                                 alt="Proceso de Geointeligencia Multiescalar"
                                 style="max-width: 100%; border-radius: 4px;">
                             <p style="color: #ccc; font-size: 12px; margin-top: 10px; font-weight: bold;">Proceso de
@@ -449,14 +480,14 @@
                         </div>
                         <div
                             style="flex: 1 1 calc(50% - 20px); text-align: center; background: rgba(20,20,20,0.8); padding: 10px; border-radius: 8px; border: 1px solid #333;">
-                            <img src="assets/Proceso_Desarrollo.png" alt="Proceso de Desarrollo"
+                            <img src="visor/img/modelos/Proceso_Desarrollo.png" alt="Proceso de Desarrollo"
                                 style="max-width: 100%; border-radius: 4px;">
                             <p style="color: #ccc; font-size: 12px; margin-top: 10px; font-weight: bold;">Proceso de
                                 Desarrollo</p>
                         </div>
                         <div
                             style="flex: 1 1 calc(50% - 20px); text-align: center; background: rgba(20,20,20,0.8); padding: 10px; border-radius: 8px; border: 1px solid #333;">
-                            <img src="assets/Bloque_Historico_Gramsciano.png" alt="Bloque Histórico Gramsciano"
+                            <img src="visor/img/modelos/Bloque_Historico_Gramsciano.png" alt="Bloque Histórico Gramsciano"
                                 style="max-width: 100%; border-radius: 4px;">
                             <p style="color: #ccc; font-size: 12px; margin-top: 10px; font-weight: bold;">Bloque
                                 Histórico Gramsciano</p>
@@ -715,7 +746,7 @@
                 <div id="inst-resultado"
                     style="border-top: 1px solid #333; padding-top: 10px; font-size: 11px; color: #ccc;"></div>
 
-                <!-- RED DE PROVEEDURÍA (inferida) — lógica en Scripts/red_proveeduria.js -->
+                <!-- RED DE PROVEEDURÍA (inferida) — lógica en visor/js/modulos/red_proveeduria.js -->
                 <div id="rp-seccion" style="border-top: 1px solid #333; padding-top: 12px; margin-top: 14px;">
                     <h4 style="margin: 0 0 4px 0; color: #00e5ff; font-size: 14px; text-transform: uppercase;">Red de
                         Proveeduría</h4>
@@ -759,7 +790,7 @@
 
                         <div id="rp-info" style="margin-top:10px; font-size:11px; color:#ccc;"></div>
                         <div style="font-size:10px; color:#777; margin-top:8px; line-height:1.35;">Los enlaces son
-                            <b>inferidos</b>, no confirmados. Fuente: Modelos/codigos/red_proveeduria.py</div>
+                            <b>inferidos</b>, no confirmados. Fuente: datos/modelos/codigos/red_proveeduria.py</div>
                     </div>
                 </div>
             </div>
@@ -781,18 +812,23 @@
         </div>
     </div>
 
-    <script src="Scripts/auth.js?v=1.2"></script>
-    <script src="Scripts/utils.js?v=1.0"></script>
-    <script src="Scripts/Global/escala_global.js?v=3.1"></script>
-    <script src="Scripts/Nacional/escala_nacional_v1.js?v=2.7"></script>
-    <script src="Scripts/Estatal/escala_estatal.js?v=3.7"></script>
-    <script src="Scripts/Municipal/escala_municipal.js?v=2.8"></script>
-    <script src="Scripts/Metropolitana/escala_metropolitana.js?v=3.1"></script>
-    <script src="Scripts/Municipal/ian_dashboard.js?v=1.0"></script>
-    <script src="Scripts/modelos.js?v=1.3"></script>
-    <script src="Scripts/onboarding.js?v=1.7"></script>
-    <script src="Scripts/institucional.js?v=1.2"></script>
-    <script src="Scripts/red_proveeduria.js?v=2.1"></script>
+    <script src="visor/js/nucleo/auth.js?v=1.2"></script>
+    <script src="visor/js/nucleo/utils.js?v=1.1"></script>
+    <script src="visor/js/nucleo/ubicacion.js?v=1.0"></script>
+    <script src="visor/js/escalas/global/escala_global.js?v=3.5"></script>
+    <script src="visor/js/escalas/nacional/escala_nacional_v1.js?v=3.0"></script>
+    <script src="visor/js/escalas/estatal/escala_estatal.js?v=4.1"></script>
+    <script src="visor/js/escalas/municipal/escala_municipal.js?v=3.2"></script>
+    <script src="visor/js/modulos/infografias_armadoras.js?v=1.0"></script>
+    <script src="visor/js/modulos/monografia.js?v=1.0"></script>
+    <script src="visor/js/modulos/manual_operativo.js?v=1.0"></script>
+    <script src="visor/js/escalas/municipal/armadoras_poligonos.js?v=1.2"></script>
+    <script src="visor/js/escalas/metropolitana/escala_metropolitana.js?v=3.4"></script>
+    <script src="visor/js/escalas/municipal/ian_dashboard.js?v=1.0"></script>
+    <script src="visor/js/modulos/modelos.js?v=1.3"></script>
+    <script src="visor/js/nucleo/onboarding.js?v=1.7"></script>
+    <script src="visor/js/modulos/institucional.js?v=1.4"></script>
+    <script src="visor/js/modulos/red_proveeduria.js?v=2.3"></script>
 </body>
 
 </html>

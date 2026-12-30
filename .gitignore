@@ -1,0 +1,44 @@
+# ===== Sistema y editores =====
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# ===== Python / Node =====
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+node_modules/
+.pytest_cache/
+
+# ===== Secretos (nunca versionar) =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets/
+
+# ===== Salidas de pruebas y herramientas =====
+test-results/
+playwright-report/
+coverage/
+dist/
+*.log
+
+# ===== Entregables de consultoria y paquetes externos =====
+# Los entregables vivos van en docs/ (versionados). Estas copias en la raiz son
+# artefactos de trabajo; el paquete del visor de nucleos se versiona por manifiesto
+# (datos/manifiesto/) hasta decidir su integracion (ver docs/GIT_ARQUITECTURA.md).
+Claude outputs/
+Plan_Maestro_Entregable1_*.xlsx
+Como_funciona_Geovisualizador_*.docx
+paquete_traslado_visor/
+paquete_traslado_visor.zip

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_03_ford",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 3, "cve_ent": "26", "marca": "Ford", "marca_norm": "FORD", "centro_nombre": "Parq. Ind. de Hermosillo", "centro_tipo": "Parque industrial", "centro_tipo_norm": "Parque industrial", "area_ha": 113.5114, "area_ha_calc": 113.3158, "fecha_sat": "2025-12-13", "satelite": "Airbus", "ids_ue": "744", "marcas_ue": "FORD", "municipios": "Hermosillo", "cvegeo_mun": "26030", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -110.921139, 29.0174 ], [ -110.922525, 29.013188 ], [ -110.915103, 29.00698 ], [ -110.912728, 29.009766 ], [ -110.910822, 29.012073 ], [ -110.910627, 29.012401 ], [ -110.910766, 29.019756 ], [ -110.910923, 29.019746 ], [ -110.910923, 29.019912 ], [ -110.91583, 29.019746 ], [ -110.916098, 29.019619 ], [ -110.916623, 29.019639 ], [ -110.921139, 29.0174 ] ] ] ] } }
+]
+}

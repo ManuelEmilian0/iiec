@@ -1,0 +1,15 @@
+id_ue,campo,valor_original,problema,accion
+1992,MARCA,Sin marca automotriz registrada: la unidad «ANGSTROM ELECTRIC JUAREZ» figura en el archivo original sin marca (columna C vacía) y con tipo «,texto narrativo en campo clave,movido a marca_nota; marca = nulo; nombre_unidad_narrativa='ANGSTROM ELECTRIC JUAREZ'
+1995,fid_pdf,0,0 usado como 'sin PDF' (centinela en un campo llave),se deja nulo
+1282,fid_pdf,0,0 usado como 'sin PDF' (centinela en un campo llave),se deja nulo
+1282,MARCA,(vacio),marca ausente en FDM_EVALUACION_URBANA,tomada de FDM_ATRIBUTOS.marca_original='NISSAN'
+1283,MARCA,(vacio),marca ausente en FDM_EVALUACION_URBANA,tomada de FDM_ATRIBUTOS.marca_original='NISSAN'
+1996,MARCA,«DAE HAN MEXICO» con tipo «COMPONENTES INDUSTRIALES» es un importante provedor de tecnología que utilizan las ensambladoras automotrices.,texto narrativo en campo clave,movido a marca_nota; marca = nulo; nombre_unidad_narrativa='DAE HAN MEXICO'
+1998,fid_pdf,0,0 usado como 'sin PDF' (centinela en un campo llave),se deja nulo
+1999,CLEE,Sin registro: la unidad no se localizó en el extracto INEGI DENUE del proyecto (sin coincidencia de coordenadas a menos de 50 m),texto narrativo en campo clave (no es una CLEE de 28 caracteres),movido a clee_nota; clee = nulo
+1999,SCIAN,Sin registro: la unidad no se localizó en el extracto INEGI DENUE del proyecto (sin coincidencia de coordenadas a menos de 50 m),texto narrativo en campo clave,movido a scian_nota; scian = nulo
+2000,CLEE,Sin registro: la unidad no se localizó en el extracto INEGI DENUE del proyecto (sin coincidencia de coordenadas a menos de 50 m),texto narrativo en campo clave (no es una CLEE de 28 caracteres),movido a clee_nota; clee = nulo
+2000,SCIAN,Sin registro: la unidad no se localizó en el extracto INEGI DENUE del proyecto (sin coincidencia de coordenadas a menos de 50 m),texto narrativo en campo clave,movido a scian_nota; scian = nulo
+1861,ASENTAMIENTO,Sin asentamiento: campos vacíos en el archivo original,texto narrativo en campo clave,movido a asentamiento_nota
+1861,CLEE,Sin registro: la unidad no se localizó en el extracto INEGI DENUE del proyecto (sin coincidencia de coordenadas a menos de 50 m),texto narrativo en campo clave (no es una CLEE de 28 caracteres),movido a clee_nota; clee = nulo
+1861,SCIAN,Sin registro: la unidad no se localizó en el extracto INEGI DENUE del proyecto (sin coincidencia de coordenadas a menos de 50 m),texto narrativo en campo clave,movido a scian_nota; scian = nulo

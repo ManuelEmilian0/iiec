@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_20_honda",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 20, "cve_ent": "11", "marca": "Honda", "marca_norm": "HONDA", "centro_nombre": "Planta Automotriz Honda", "centro_tipo": "Planta automotriz", "centro_tipo_norm": "Planta automotriz", "area_ha": 138.9567, "area_ha_calc": 137.8366, "fecha_sat": "2026-02-09", "satelite": "Airbus", "ids_ue": "1993", "marcas_ue": "HONDA", "municipios": "Celaya", "cvegeo_mun": "11007", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -100.783715, 20.480857 ], [ -100.783804, 20.477004 ], [ -100.78452, 20.476941 ], [ -100.784542, 20.476166 ], [ -100.783715, 20.476082 ], [ -100.783715, 20.471873 ], [ -100.769162, 20.472082 ], [ -100.769408, 20.478868 ], [ -100.773856, 20.478951 ], [ -100.773968, 20.48092 ], [ -100.783715, 20.480857 ] ] ] ] } }
+]
+}

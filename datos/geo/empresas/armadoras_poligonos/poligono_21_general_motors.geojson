@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "poligono_21_general_motors",
+"xy_coordinate_resolution": 1e-06,
+"features": [
+{ "type": "Feature", "properties": { "fid_poligono": 21, "cve_ent": "22", "marca": "GM", "marca_norm": "GENERAL MOTORS", "centro_nombre": "La piedad", "centro_tipo": "Colonia", "centro_tipo_norm": "Colonia", "area_ha": 99.4446, "area_ha_calc": 98.6192, "fecha_sat": "2026-08-26", "satelite": "Airbus", "ids_ue": "820", "marcas_ue": "GENERAL MOTORS", "municipios": "El Marqués", "cvegeo_mun": "22011", "n_ue": 1, "enlace_estado": "CONFIRMADO", "fuente_geometria": "Poligonos_armadoras_1.gpkg" }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -100.217467, 20.616405 ], [ -100.214874, 20.610191 ], [ -100.21711, 20.609396 ], [ -100.215947, 20.606676 ], [ -100.214986, 20.604144 ], [ -100.214427, 20.604353 ], [ -100.209107, 20.606404 ], [ -100.210023, 20.60858 ], [ -100.203317, 20.611007 ], [ -100.203809, 20.611509 ], [ -100.204658, 20.612221 ], [ -100.205932, 20.61289 ], [ -100.206916, 20.613518 ], [ -100.208548, 20.613978 ], [ -100.209531, 20.614376 ], [ -100.213063, 20.615275 ], [ -100.217467, 20.616405 ] ] ] ] } }
+]
+}
