@@ -4,11 +4,7 @@
  * encabezado azul con los logotipos, tablas de consulta, captura del visor, simbología, localización por entidad
  * federativa, fuentes en APA 7 y pie institucional.
  *
- * v0.4.1: el botón «Monografía» (sobre el minimapa) genera el PDF DIRECTO con lo que ya está elegido en el visor (escala, ubicación,
- * tipo de análisis y filtros): no vuelve a preguntar ni recarga la escala, así que el mapa del PDF es el que se está viendo. Solo si
- * todavía falta la ubicación se abre el cuestionario, ya en la pregunta que falta.
- *
- * El CUESTIONARIO CERRADO recorre los mismos filtros del visor, en el mismo orden:
+ * Se llega a ella por un CUESTIONARIO CERRADO que recorre los mismos filtros del visor, en el mismo orden:
  *   1. Escala (Nacional, Estatal, Zona metropolitana, Municipal)
  *   2. Ubicación geográfica
  *   3. Tipo de análisis
@@ -23,7 +19,7 @@
  * Librerías (CDN, ver index.html): html2canvas para la captura y jsPDF para el PDF. Si alguna no carga, el cuestionario lo avisa y el
  * resto del visor sigue igual.
  *
- * API: window.AppMonografia = { generarActual, abrir, cerrar, construirPdf, nombreDeArchivo, escalaDelVisor, leerVista }
+ * API: window.AppMonografia = { abrir, cerrar, construirPdf, nombreDeArchivo, escalaDelVisor }
  */
 (function () {
     'use strict';
@@ -31,8 +27,6 @@
     var RUTA_ENTIDADES = 'datos/geo/limites/nacional/Entidades_simplificadas.geojson';
     var RUTA_FUENTES = 'datos/tablas/referencia/fuentes_visor.json';
     var RUTA_LOGOS = { unam: 'visor/img/logos/logo_unam.png', iiec: 'visor/img/logos/logo_iiec.png' };
-    // index.html pide html2canvas a html2canvas.hertzen.com; si ese sitio no responde se usa la misma versión (1.4.1) de cdnjs.
-    var RUTA_HTML2CANVAS_RESPALDO = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
 
     // «capa» es el argumento de loadLayer(); «ubic» y «modo» son los <select> del visor que responden las preguntas 2 y 3.
     var ESCALAS = [
@@ -174,45 +168,17 @@
 
     // ---- captura ---------------------------------------------------------------------------------------------------
 
-    var cargandoHtml2canvas = null;
-
-    function asegurarHtml2canvas() {
-        if (typeof html2canvas === 'function') return Promise.resolve(true);
-        if (!cargandoHtml2canvas) {
-            cargandoHtml2canvas = new Promise(function (resolve) {
-                var t = document.createElement('script');
-                t.src = RUTA_HTML2CANVAS_RESPALDO; t.async = true;
-                t.onload = function () { resolve(typeof html2canvas === 'function'); };
-                t.onerror = function () { cargandoHtml2canvas = null; resolve(false); };
-                document.head.appendChild(t);
-            });
-        }
-        return cargandoHtml2canvas;
-    }
-
     function capturar(el, opts) {
-        return asegurarHtml2canvas().then(function (hay) { return hay && el ? capturarElemento(el, opts) : null; });
-    }
-
-    function capturarElemento(el, opts) {
+        if (typeof html2canvas !== 'function' || !el) return Promise.resolve(null);
         var ancho = el.clientWidth || 1200;
         return html2canvas(el, Object.assign({
             useCORS: true, allowTaint: false, logging: false, backgroundColor: '#0b1220',
             scale: Math.max(1, Math.min(2, 2400 / ancho)),
-            // html2canvas arma su copia del documento en un iframe, y ahí las animaciones CSS empiezan de nuevo: sin tocarlas el panel lateral,
-            // que entra deslizándose, sale desplazado a medio camino. Quitarlas con «animation: none» tampoco sirve: las tarjetas que nacen con
-            // opacidad 0 y la recuperan con la animación (el «Marco normativo», por ejemplo) saldrían invisibles. Por eso cada animación se lleva
-            // a su estado final, que es el que la pantalla ya tiene; solo si el navegador no sabe hacerlo se cae a «animation: none».
+            // html2canvas reinicia las animaciones CSS en su copia del documento: sin esto el panel lateral, que entra deslizándose, sale
+            // desplazado a medio camino en la captura.
             onclone: function (copia) {
                 var st = copia.createElement('style');
-                var terminadas = false;
-                try {
-                    if (typeof copia.getAnimations === 'function') {
-                        copia.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) { a.cancel(); } });   // las infinitas no terminan: se cancelan
-                        terminadas = true;
-                    }
-                } catch (e) { terminadas = false; }
-                st.textContent = '*, *::before, *::after { transition: none !important; }' + (terminadas ? '' : ' *, *::before, *::after { animation: none !important; }');
+                st.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
                 copia.head.appendChild(st);
             },
             ignoreElements: function (n) {
@@ -234,20 +200,11 @@
             windowWidth: window.innerWidth, windowHeight: window.innerHeight, scrollX: 0, scrollY: 0 });
     }
 
-    var panelAbiertoAqui = false;      // el panel estaba plegado y lo abrió la monografía: al terminar se vuelve a plegar
-
     /** El panel lateral tiene que estar abierto en la captura; se abre si estaba plegado y se espera a que termine de deslizarse. */
     function abrirPanel() {
         var p = document.getElementById('left-sidebar-container'), t = document.getElementById('sidebar-toggle-tab');
-        if (p && t && p.classList.contains('hidden-panel')) { panelAbiertoAqui = true; t.click(); return pausa(700); }
+        if (p && t && p.classList.contains('hidden-panel')) { t.click(); return pausa(700); }
         return Promise.resolve();
-    }
-
-    function restaurarPanel() {
-        if (!panelAbiertoAqui) return;
-        panelAbiertoAqui = false;
-        var p = document.getElementById('left-sidebar-container'), t = document.getElementById('sidebar-toggle-tab');
-        if (p && t && !p.classList.contains('hidden-panel')) t.click();
     }
 
     function capturarLeyenda() {
@@ -764,9 +721,8 @@
     function generar() {
         var esc = estado.escala, ubic = estado.ubic, modo = estado.modo, params = estado.params.slice();
         var JsPdf = window.jspdf && window.jspdf.jsPDF;
-        if (!JsPdf) { notificar('No se cargó la librería de PDF (jsPDF). Revisa la conexión a internet e inténtalo de nuevo.', true); return; }
+        if (!JsPdf) { avisar('No se cargó la librería de PDF (jsPDF). Revisa la conexión a internet e inténtalo de nuevo.', true); return; }
         bloquear(true, 'Generando la monografía…');
-        panelAbiertoAqui = false;      // solo se devuelve a su sitio el panel que abra ESTA generación, no uno que abrió el cuestionario o la persona
         var fecha = new Date();
         cerrar(true);
         mostrarProgreso('Generando la monografía…');
@@ -791,64 +747,7 @@
         }).catch(function (e) {
             console.error('No se pudo generar la monografía:', e);
             ocultarProgreso('No se pudo generar la monografía. Inténtalo de nuevo.', true);
-        }).then(restaurarPanel);
-    }
-
-    /** Aviso para quien no está dentro del cuestionario: en la ventana si está abierta; si no, en el aviso flotante. */
-    function notificar(texto, error) {
-        if (modal && !modal.hidden) { avisar(texto, error); return; }
-        mostrarProgreso(texto);
-        ocultarProgreso(texto, error);
-    }
-
-    // ---- monografía directa: con lo que ya está elegido en el visor -------------------------------------------------
-
-    /** La opción que tiene elegida un <select> visible (nunca el marcador «-- Selecciona --»), o null. */
-    function opcionElegida(sel) {
-        if (!sel || !visible(sel)) return null;
-        return opciones(sel).filter(function (o) { return o.indice === sel.selectedIndex; })[0] || null;
-    }
-
-    /**
-     * Lo que el visor tiene elegido ahora: { escala, ubic, modo, params, falta }. «falta» es null cuando se puede generar, o
-     * 'escala' (la escala activa no tiene monografía, p. ej. Global) o 'ubicacion' (todavía no se elige).
-     */
-    function leerVista() {
-        var esc = ESCALAS.filter(function (e) { return e.capa === window.currentScaleType; })[0] || null;
-        if (!esc) return { escala: null, ubic: null, modo: null, params: [], falta: 'escala' };
-        var ub = opcionElegida($(esc.ubic));
-        if (!ub) return { escala: esc, ubic: null, modo: null, params: [], falta: 'ubicacion' };
-        var modo = esc.modo ? opcionElegida($(esc.modo)) : null;
-        var params = [], cont = document.getElementById('filter-buttons-container');
-        if (cont) {
-            Array.prototype.forEach.call(cont.querySelectorAll('select'), function (s) {
-                if (s === $(esc.ubic) || (esc.modo && s === $(esc.modo))) return;
-                var o = opcionElegida(s);
-                if (o) params.push({ etiqueta: etiquetaDe(s), valor: o.valor, texto: o.texto, sel: s });
-            });
-        }
-        return { escala: esc, ubic: ub, modo: modo, params: params, falta: null };
-    }
-
-    /**
-     * Botón «Monografía»: genera el PDF con la vista actual, sin cuestionario y sin tocar los filtros. Si todavía falta la ubicación
-     * (o la escala activa no tiene monografía) abre el cuestionario, ya en la pregunta que falta.
-     */
-    function generarActual() {
-        if (ocupado) return;
-        var v = leerVista();
-        if (v.falta) { abrirDesdeVista(v); return; }
-        estado = nuevoEstado();
-        estado.escala = v.escala; estado.ubic = v.ubic; estado.modo = v.modo; estado.params = v.params;
-        generar();
-    }
-
-    function abrirDesdeVista(v) {
-        abrir();
-        if (v.falta === 'ubicacion' && v.escala && opciones($(v.escala.ubic)).length > (v.escala.id === 'nacional' ? 1 : 0)) {
-            estado.escala = v.escala;
-            preguntaUbicacion();           // la escala ya es la activa: no se recarga ni se vuelve a preguntar
-        }
+        });
     }
 
     // ---- avisos y ventana ------------------------------------------------------------------------------------------
@@ -899,7 +798,7 @@
     });
 
     window.AppMonografia = {
-        generarActual: generarActual, leerVista: leerVista, abrir: abrir, cerrar: cerrar, construirPdf: construirPdf, nombreDeArchivo: nombreDeArchivo, escalaDelVisor: escalaDelVisor,
+        abrir: abrir, cerrar: cerrar, construirPdf: construirPdf, nombreDeArchivo: nombreDeArchivo, escalaDelVisor: escalaDelVisor,
         escalas: ESCALAS, _resolverLocalizacion: resolverLocalizacion, _capturarPantalla: capturarPantalla
     };
 })();

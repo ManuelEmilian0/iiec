@@ -404,6 +404,7 @@ function cargarAgebEstadoRegional(nombreEstado, archivoGeojson, selectIndice, op
 
     // Cargar Limite_municipal.geojson sincrónicamente para los gráficos
     promises.push(window.cargarLimiteMunicipalGeoJSON());
+    promises.push(window.InfografiasArmadoras ? window.InfografiasArmadoras.cargar() : Promise.resolve(false));
 
     Promise.all(promises)
         .then(([agebDataRegional, armadorasData, muniData]) => {

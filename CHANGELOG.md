@@ -2,14 +2,25 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versionado: [SemVer](https://semver.org/lang/es/) (0.x = Entregable 1 en consolidación).
 
 ## [Sin publicar]
+
+## [0.5.1] · 2026-12-30 · Versión base: carpeta local iiec-main_v0.4.0
+El código del visor y sus pruebas pasan a ser los de la carpeta de trabajo local, que partía de la 0.4.0 e incluía ediciones posteriores.
 ### Agregado
+- Infografías de planta (ver y descargar) en el popup de las armadoras de las escalas que dibujan ese punto: `InfografiasArmadoras.bloqueDeArmadora()` las une por marca, municipio o entidad y, si hay varias, por cercanía al polígono.
 - `abrir_local.bat`, `abrir_local.sh` y `tools/local/servidor_local.py`: abren el visor en local en cualquier equipo con Python 3.
 ### Cambiado
 - El CI y la plantilla de PR pasan de `docs/ci_propuesto/` a `.github/`, donde GitHub los ejecuta.
 - `LEEME.md` de la raíz pasa a `README.md`, para que GitHub lo muestre en la portada del repositorio.
 - `datos/modelos/codigos/main.py` busca sus tablas junto al código y ya no en `C:\iiec\iiec-main`.
+- Portada: el recuadro del Atlas y las cajas de importaciones y exportaciones van juntos en la esquina inferior derecha; los flujos parten del centro de México.
+- El tablero «Indicadores» usa siempre el tema oscuro.
+- Versiones de caché: `style.css?v=2.4` y `escala_global.js?v=3.8`.
 ### Eliminado
 - `TRASLADO.md` de la raíz: copia idéntica de `docs/nucleos/TRASLADO_visor_nucleos.md`.
+### Retirado respecto a la 0.5.0 (venía de la 0.4.1 y no está en la carpeta base)
+- Botones «Monografía» e «Infografía» sobre el minimapa; «Monografía» vuelve a la barra superior y abre el cuestionario.
+- Monografía directa y corrección BUG-08 (captura del mapa sin información).
+- Vuelve «Descargar GeoJSON» para el usuario institucional.
 
 ## [0.5.0] · 2026-12-09 · Indicadores: visor de los núcleos dinámicos en el acceso institucional
 ### Agregado

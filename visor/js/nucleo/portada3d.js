@@ -8,7 +8,7 @@
  *               Valor en millones de dólares (MDD); Año 2022; Fuente citada por la escala Mundial del visor: OCDE (2026).
  *
  * Los socios comerciales se colocan por REGIÓN (América del Norte al norte, Europa al este, Asia-Pacífico al oeste),
- * no por distancia: es un esquema, y la portada lo dice. Cada arco sale del punto del contorno que mira hacia su socio.
+ * no por distancia: es un esquema. Cada arco parte del centro de México hacia su socio.
  *
  * three.js r128 (CDN, fijado). Sin WebGL, sin la librería o sin datos devuelve false y el index.html cae a la portada
  * de partículas de antes.
@@ -111,13 +111,6 @@ window.Portada3D = (function () {
         return { grupo: grupo, anillo: principal };
     }
 
-    // Punto del contorno que más "mira" hacia la dirección dada: de ahí sale el arco.
-    function puntoDeSalida(anillo, dir) {
-        var mejor = anillo[0], max = -Infinity;
-        anillo.forEach(function (v) { var s = v.x * dir.x + v.z * dir.z; if (s > max) { max = s; mejor = v; } });
-        return new THREE.Vector3(mejor.x, ALTO_PLACA, mejor.z);
-    }
-
     function etiqueta(nombre, exp, imp) {
         var c = document.createElement('canvas'); c.width = 320; c.height = 128;
         var g = c.getContext('2d');
@@ -132,8 +125,9 @@ window.Portada3D = (function () {
         return s;
     }
 
-    function construirFlujos(datos, anillo, brillo) {
+    function construirFlujos(datos, brillo) {
         var grupo = new THREE.Group(), animados = [];
+        var centroMexico = new THREE.Vector3(0, ALTO_PLACA + 0.02, 0);
         var exp = principales(datos.exporta), imp = principales(datos.importa);
         var socios = {};
         exp.forEach(function (e) { (socios[e.socio] = socios[e.socio] || {}).exp = e.valor; });
@@ -162,11 +156,11 @@ window.Portada3D = (function () {
                 var rot = etiqueta(nombreVisible(k), socios[k].exp, socios[k].imp);
                 rot.position.copy(nodo).add(new THREE.Vector3(0, 2.6, 0)); grupo.add(rot);
 
-                var salida = puntoDeSalida(anillo, dir), lateral = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(0.5);
+                var lateral = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(0.5);
                 [['exp', CYAN, -1], ['imp', ORO, 1]].forEach(function (cfg) {
                     var valor = socios[k][cfg[0]];
                     if (!valor) return;
-                    var a = salida.clone().add(lateral.clone().multiplyScalar(cfg[2])), b = nodo.clone().add(lateral.clone().multiplyScalar(cfg[2]));
+                    var a = centroMexico.clone(), b = nodo.clone().add(lateral.clone().multiplyScalar(cfg[2]));
                     var ctrl = a.clone().lerp(b, 0.5); ctrl.y += 6 + a.distanceTo(b) * 0.22;
                     var curva = new THREE.QuadraticBezierCurve3(a, ctrl, b), peso = Math.sqrt(valor / maximo);
                     grupo.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 40, 0.05 + 0.16 * peso, 6, false),
@@ -196,36 +190,21 @@ window.Portada3D = (function () {
         var pie = document.getElementById('splash-fuente');
         if (pie) {
             pie.textContent = 'Insumos de electrónica, eléctrica y servicios de TI para la industria automotriz · flujos ' + (datos.anio || '') +
-                ' · millones de dólares (MDD) · Fuente: OCDE (2026). Los socios se ubican por región, no por distancia.';
+                ' · millones de dólares (MDD) · Fuente: OCDE (2026).';
         }
     }
 
     // ---------------------------------------------------------------- escena
-    var ALTO_MINIMO = 170;         // alto mínimo (px) que se le deja a la escena sobre la caja de inicio
-    var DESPLAZAR_Z = 6;           // la escena (socios y arcos arriba, México abajo) no es simétrica: se mueve la vista para centrarla
-    var DIST_MINIMA = 41;          // distancia mínima de la cámara: con la escena en el espacio libre de arriba, la escena llena ~85 % de su alto
-
-    /** v0.4.1: la caja de inicio va abajo; la escena 3D ocupa solo el espacio libre de arriba para que no se encimen. */
-    function reservarCaja(cont) {
-        var caja = document.querySelector('#splash-screen .splash-content');
-        if (!caja) { cont.style.bottom = ''; return; }
-        var mb = parseFloat(window.getComputedStyle(caja).marginBottom) || 0;
-        var pie = Math.round(caja.offsetHeight + mb + 14);
-        cont.style.bottom = Math.max(0, Math.min(pie, window.innerHeight - ALTO_MINIMO)) + 'px';
-    }
-
     function ajustar() {
         if (!est) return;
-        var cont = est.contenedor;
-        reservarCaja(cont);
-        var w = cont.clientWidth || window.innerWidth, h = cont.clientHeight || window.innerHeight;
+        var cont = est.contenedor, w = cont.clientWidth || window.innerWidth, h = cont.clientHeight || window.innerHeight;
         est.renderer.setSize(w, h, false);
         est.camara.aspect = w / h;
         var semiAncho = 25, fov = est.camara.fov * Math.PI / 180;
-        var dist = Math.max(DIST_MINIMA, semiAncho / (Math.tan(fov / 2) * est.camara.aspect) * 1.05);
+        var dist = Math.max(48, semiAncho / (Math.tan(fov / 2) * est.camara.aspect) * 1.05);
         var incl = 0.78;                                         // ~45 grados sobre el horizonte
-        est.camara.position.set(0, Math.sin(incl) * dist, Math.cos(incl) * dist - DESPLAZAR_Z);
-        est.camara.lookAt(0, 0, -DESPLAZAR_Z);
+        est.camara.position.set(0, Math.sin(incl) * dist, Math.cos(incl) * dist);
+        est.camara.lookAt(0, 0, 0);
         est.camara.updateProjectionMatrix();
         if (est.reducido && est.listo) cuadro(0);
     }
@@ -267,6 +246,8 @@ window.Portada3D = (function () {
             renderer.setClearColor(0x000000, 0);
             cont.appendChild(renderer.domElement);
             var escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(34, 1, 0.1, 400), mundo = new THREE.Group();
+            mundo.scale.setScalar(0.9);
+            mundo.position.x = -3;
             escena.add(mundo);
             var rejilla = new THREE.GridHelper(90, 45, 0x15324d, 0x0d2033);
             rejilla.position.y = -0.05; rejilla.material.transparent = true; rejilla.material.opacity = 0.55;
@@ -275,11 +256,6 @@ window.Portada3D = (function () {
                     reducido: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) };
             ajustar();
             window.addEventListener('resize', ajustar);
-            var cajaInicio = document.querySelector('#splash-screen .splash-content');
-            if (cajaInicio && window.ResizeObserver) {            // la caja cambia de alto al cargar la tipografía o al reacomodar el texto
-                est.observador = new ResizeObserver(function () { ajustar(); });
-                est.observador.observe(cajaInicio);
-            }
             var brillo = texturaBrillo();
 
             Promise.all([AppData.load(RUTA_CONTORNO), AppData.load(RUTA_FLUJOS)]).then(function (r) {
@@ -288,7 +264,7 @@ window.Portada3D = (function () {
                 mundo.add(mexico.grupo);
                 est.anillo = remuestrear(mexico.anillo.map(function (v) { return new THREE.Vector3(v.x, ALTO_PLACA, v.z); }), 0.4);
                 var datos = agregarFlujos(r[1].features);
-                var f = construirFlujos(datos, mexico.anillo, brillo);
+                var f = construirFlujos(datos, brillo);
                 mundo.add(f.grupo); est.flujos = f.animados;
                 var gb = new THREE.BufferGeometry(); gb.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
                 est.barrido = new THREE.Points(gb, new THREE.PointsMaterial({ size: 2.2, map: brillo, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -317,7 +293,6 @@ window.Portada3D = (function () {
         if (!est) return;
         window.cancelAnimationFrame(est.raf);
         window.removeEventListener('resize', ajustar);
-        if (est.observador) est.observador.disconnect();
         try {
             est.escena.traverse(function (o) {
                 if (o.geometry) o.geometry.dispose();

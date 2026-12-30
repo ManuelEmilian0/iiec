@@ -6,8 +6,7 @@
  * PDF      : datos/documentos/infografias_armadoras/<Marca>_ID<id_ue>.pdf
  * Capa     : datos/geo/empresas/armadoras_poligonos.geojson   (superficie, imagen satelital y vínculo de cada polígono)
  *
- * Se usa desde tres lugares:
- *   - el botón «Infografía» sobre el minimapa (v0.4.1): abrirSelector(), una lista con las plantas del catálogo, con Ver y Descargar
+ * Se usa desde dos lugares:
  *   - el popup de un polígono de planta armadora (escala Municipal): bloqueDePoligono(ids_ue)
  *   - la sección «Red de proveeduría» del visor institucional, al elegir un fabricante (OEM): listaDePlantas(grupo) y botones(id_ue)
  *
@@ -23,12 +22,11 @@
     var carpeta = '';
     var porUe = {};          // id_ue -> fila del catálogo
     var poligonos = {};      // fid_poligono -> propiedades del polígono
+    var geometriaPoligonos = {}; // fid_poligono -> geometría del polígono
     var catalogo = [];
     var promesa = null;
     var modal = null;
     var foco = null;
-    var selector = null;           // ventana del botón «Infografía»: elegir una planta y verla o descargarla
-    var focoSelector = null;
 
     function esc(s) { return AppUtils.escapar(s); }
 
@@ -38,7 +36,10 @@
             carpeta = r[0].carpeta;
             catalogo = r[0].infografias || [];
             catalogo.forEach(function (i) { porUe[i.id_ue] = i; });
-            (r[1].features || []).forEach(function (f) { poligonos[f.properties.fid_poligono] = f.properties; });
+            (r[1].features || []).forEach(function (f) {
+                poligonos[f.properties.fid_poligono] = f.properties;
+                geometriaPoligonos[f.properties.fid_poligono] = f.geometry;
+            });
             return true;
         }).catch(function (e) {
             console.warn('Infografías de armadoras no disponibles:', e);
@@ -119,6 +120,84 @@
             plantas.map(ficha).join('') + '</details>';
     }
 
+    function normalizarNombre(texto) {
+        return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    }
+
+    /** Bloque para el popup de una armadora dibujada a escala Nacional.
+     *  Une el punto con el catálogo por marca y municipio; si el municipio no
+     *  coincide exactamente, usa entidad como respaldo y conserva todas las
+     *  plantas coincidentes (por ejemplo, los dos sitios Nissan de Aguascalientes). */
+    function centroideGeometria(geometria) {
+        var coordenadas = [];
+        function recorrer(valor) {
+            if (!Array.isArray(valor)) return;
+            if (valor.length >= 2 && typeof valor[0] === 'number' && typeof valor[1] === 'number') {
+                coordenadas.push(valor);
+                return;
+            }
+            valor.forEach(recorrer);
+        }
+        recorrer(geometria && geometria.coordinates);
+        if (!coordenadas.length) return null;
+        var sumaLon = 0, sumaLat = 0;
+        coordenadas.forEach(function (punto) {
+            sumaLon += punto[0];
+            sumaLat += punto[1];
+        });
+        return [sumaLon / coordenadas.length, sumaLat / coordenadas.length];
+    }
+
+    function bloqueDeArmadora(p, geometriaPunto) {
+        p = p || {};
+        var marca = normalizarNombre(p.Empresa || p.NOMBRE || p.Nombre || p.marca);
+        var municipio = normalizarNombre(p.Municipio || p.municipio);
+        var entidad = normalizarNombre(p.Estado || p.ESTADO || p.entidad);
+        if (!marca) return '';
+
+        var marcasEquivalentes = { 'VOLSWAGEN': 'VOLKSWAGEN', 'VOLKSWAGEN': 'VOLKSWAGEN' };
+        marca = marcasEquivalentes[marca] || marca;
+        var plantas = catalogo.filter(function (i) {
+            var marcaCatalogo = marcasEquivalentes[normalizarNombre(i.marca)] || normalizarNombre(i.marca);
+            return marcaCatalogo === marca;
+        });
+        if (!plantas.length) return '';
+
+        var exactas = municipio ? plantas.filter(function (i) {
+            return normalizarNombre(i.municipio) === municipio;
+        }) : [];
+        if (exactas.length) plantas = exactas;
+        else if (entidad) {
+            var deEntidad = plantas.filter(function (i) {
+                return normalizarNombre(i.entidad) === entidad;
+            });
+            if (deEntidad.length) plantas = deEntidad;
+        }
+
+        if (plantas.length > 1 && geometriaPunto && geometriaPunto.type === 'Point') {
+            var punto = geometriaPunto.coordinates;
+            var menorDistancia = Infinity;
+            var plantaMasCercana = null;
+            plantas.forEach(function (i) {
+                var centroide = i.fid_poligono ? centroideGeometria(geometriaPoligonos[i.fid_poligono]) : null;
+                if (!centroide) return;
+                var distancia = Math.pow(punto[0] - centroide[0], 2) + Math.pow(punto[1] - centroide[1], 2);
+                if (distancia < menorDistancia) {
+                    menorDistancia = distancia;
+                    plantaMasCercana = i;
+                }
+            });
+            if (plantaMasCercana) plantas = [plantaMasCercana];
+        }
+
+        if (!plantas.length) return '';
+        return '<div class="infog-bloque"><div class="infog-encabezado">' + (plantas.length > 1 ? 'Infografías de las plantas' : 'Infografía de la planta') + '</div>' +
+            plantas.map(function (i) {
+                return '<div class="infog-fila"><span class="infog-nombre">' + esc(rotulo(i)) + '</span>' + botones(i.id_ue) + '</div>';
+            }).join('') + '</div>';
+    }
+
     // ---- visor PDF -------------------------------------------------------------------------------------------------
 
     function crearModal() {
@@ -147,11 +226,9 @@
     function ver(idUe) {
         var i = porUe[idUe];
         if (!i) return;
-        var origen = selector && !selector.hidden ? focoSelector : document.activeElement;   // desde la lista, el foco vuelve al botón del mapa
-        cerrarSelector(true);
         if (!modal) modal = crearModal();
         var url = ruta(i);
-        foco = origen;
+        foco = document.activeElement;
         modal.querySelector('.infog-modal-titulo').textContent = rotulo(i);
         var bajar = modal.querySelector('[data-infog="descargar"]');
         bajar.href = url;
@@ -174,87 +251,6 @@
         foco = null;
     }
 
-    // ---- selector de planta (botón «Infografía» sobre el minimapa) --------------------------------------------------
-
-    function opcionesDePlantas() {
-        var porMarca = {};
-        catalogo.forEach(function (i) { (porMarca[i.marca] = porMarca[i.marca] || []).push(i); });
-        return Object.keys(porMarca).sort().map(function (marca) {
-            var plantas = porMarca[marca].slice().sort(function (a, b) { return a.titulo.localeCompare(b.titulo, 'es') || a.id_ue - b.id_ue; });
-            return '<optgroup label="' + esc(marca) + '">' + plantas.map(function (i) {
-                return '<option value="' + esc(i.id_ue) + '">' + esc(i.titulo + ' · ' + nombrePropio(i.entidad) + ' (ID ' + i.id_ue + ')') + '</option>';
-            }).join('') + '</optgroup>';
-        }).join('');
-    }
-
-    function crearSelector() {
-        var m = document.createElement('div');
-        m.className = 'infog-selector';
-        m.id = 'infog-selector';
-        m.setAttribute('role', 'dialog');
-        m.setAttribute('aria-modal', 'true');
-        m.setAttribute('aria-labelledby', 'infog-selector-titulo');
-        m.hidden = true;
-        m.innerHTML =
-            '<div class="infog-modal-caja infog-selector-caja">' +
-            '<div class="infog-modal-barra">' +
-            '<span id="infog-selector-titulo" class="infog-modal-titulo infog-selector-titulo">Infografía de planta armadora</span>' +
-            '<button type="button" class="infog-btn infog-selector-cerrar" data-infog="cerrar-selector" aria-label="Cerrar">&times;</button>' +
-            '</div>' +
-            '<div class="infog-selector-cuerpo">' +
-            '<p class="infog-selector-ayuda">Elige una planta para ver su infografía en pantalla o descargarla en PDF. Las infografías también están en la escala Municipal: haz clic en el polígono de una planta.</p>' +
-            '<label class="infog-selector-etiqueta" for="infog-selector-planta">Planta armadora</label>' +
-            '<select id="infog-selector-planta" class="infog-selector-select"><option value="" selected disabled>-- Elige una planta --</option>' + opcionesDePlantas() + '</select>' +
-            '<div class="infog-botones infog-selector-botones">' +
-            '<button type="button" class="infog-btn infog-ver" id="infog-selector-ver" disabled>Ver infografía</button>' +
-            '<a class="infog-btn infog-descargar infog-deshabilitado" id="infog-selector-descargar" href="#" aria-disabled="true" tabindex="-1">Descargar PDF</a>' +
-            '</div>' +
-            '</div>' +
-            '</div>';
-        m.addEventListener('click', function (e) { if (e.target === m) cerrarSelector(); });
-        m.querySelector('[data-infog="cerrar-selector"]').addEventListener('click', function () { cerrarSelector(); });
-        var sel = m.querySelector('#infog-selector-planta'), ver_ = m.querySelector('#infog-selector-ver'), bajar = m.querySelector('#infog-selector-descargar');
-        sel.addEventListener('change', function () {
-            var i = porUe[sel.value];
-            ver_.disabled = !i;
-            ver_.setAttribute('data-infografia-ver', i ? String(i.id_ue) : '');
-            bajar.classList.toggle('infog-deshabilitado', !i);
-            bajar.setAttribute('aria-disabled', i ? 'false' : 'true');
-            bajar.tabIndex = i ? 0 : -1;
-            if (i) { bajar.href = ruta(i); bajar.setAttribute('download', i.archivo); } else { bajar.href = '#'; bajar.removeAttribute('download'); }
-        });
-        bajar.addEventListener('click', function (e) { if (bajar.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
-        document.body.appendChild(m);
-        return m;
-    }
-
-    var avisoEl = null, avisoT = null;
-    function avisoFlotante(texto) {
-        if (!avisoEl) { avisoEl = document.createElement('div'); avisoEl.className = 'infog-aviso-flotante'; avisoEl.setAttribute('role', 'status'); document.body.appendChild(avisoEl); }
-        avisoEl.textContent = texto; avisoEl.hidden = false;
-        clearTimeout(avisoT);
-        avisoT = setTimeout(function () { avisoEl.hidden = true; }, 6000);
-    }
-
-    /** Abre la ventana para elegir una planta (31 en el catálogo). Devuelve una promesa: false si el catálogo no se pudo cargar. */
-    function abrirSelector() {
-        return cargar().then(function (ok) {
-            if (!ok || !catalogo.length) { avisoFlotante('Las infografías no están disponibles ahora. Revisa la conexión e inténtalo de nuevo.'); return false; }
-            if (!selector) selector = crearSelector();
-            focoSelector = document.activeElement;
-            selector.hidden = false;
-            selector.querySelector('#infog-selector-planta').focus();
-            return true;
-        });
-    }
-
-    function cerrarSelector(sinFoco) {
-        if (!selector || selector.hidden) return;
-        selector.hidden = true;
-        if (sinFoco !== true && focoSelector && focoSelector.focus && document.contains(focoSelector)) focoSelector.focus();
-        focoSelector = null;
-    }
-
     document.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('[data-infografia-ver]') : null;
         if (!b) return;
@@ -263,16 +259,6 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (selector && !selector.hidden && (!modal || modal.hidden)) {
-            if (e.key === 'Escape') { cerrarSelector(); return; }
-            if (e.key !== 'Tab') return;
-            var xs = Array.prototype.filter.call(selector.querySelectorAll('select, button, a[href]'), function (n) { return !n.disabled && n.getAttribute('aria-disabled') !== 'true'; });
-            if (!xs.length) return;
-            var p0 = xs[0], u0 = xs[xs.length - 1];
-            if (e.shiftKey && document.activeElement === p0) { e.preventDefault(); u0.focus(); }
-            else if (!e.shiftKey && document.activeElement === u0) { e.preventDefault(); p0.focus(); }
-            return;
-        }
         if (!modal || modal.hidden) return;
         if (e.key === 'Escape') { cerrar(); return; }
         if (e.key !== 'Tab') return;
@@ -284,7 +270,7 @@
 
     window.InfografiasArmadoras = {
         cargar: cargar, hayInfografia: hayInfografia, botones: botones, bloqueDePoligono: bloqueDePoligono,
-        listaDePlantas: listaDePlantas, ver: ver, cerrar: cerrar, abrirSelector: abrirSelector, cerrarSelector: cerrarSelector,
+        bloqueDeArmadora: bloqueDeArmadora, listaDePlantas: listaDePlantas, ver: ver, cerrar: cerrar,
         titulo: function (idUe) { return porUe[idUe] ? rotulo(porUe[idUe]) : ''; }
     };
 })();

@@ -148,7 +148,19 @@ function initMap() {
     };
     basemapGalleryControl.addTo(map);
 
-    // v0.4.1: aquí estaba el control «Descargar GeoJSON» (solo aparecía con la sesión institucional); se quitó junto con window.descargarGeoJSON.
+    // CONTROL DE DESCARGAS (Left of Layers)
+    var downloadControl = L.control({ position: 'topright' });
+    downloadControl.onAdd = function (map) {
+        var div = L.DomUtil.create('div', 'leaflet-bar leaflet-control leaflet-control-custom');
+        div.innerHTML = `
+            <div id="download-menu" class="download-menu-container">
+                <button class="auth-hidden auth-required-btn" onclick="descargarGeoJSON()" style="display:none;" title="Requiere iniciar sesión">⬇️ Descargar GeoJSON</button>
+            </div>
+        `;
+        L.DomEvent.disableClickPropagation(div);
+        return div;
+    };
+    downloadControl.addTo(map);
 
     // Funciones globales de exportación
     window.tomarCapturaPantalla = function () {
@@ -163,6 +175,18 @@ function initMap() {
             link.href = canvas.toDataURL("image/png");
             link.click();
         });
+    };
+
+    window.descargarGeoJSON = function () {
+        var filename = currentScaleType + '.geojson';
+        // En nacional, los puntos base son armadoras.geojson, pero también hay nacional.geojson
+        if (currentScaleType === 'nacional') filename = 'datos/geo/flujos/nacional.geojson';
+        var link = document.createElement('a');
+        link.href = filename;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     // Control de Fuente dinamico
@@ -344,7 +368,10 @@ function loadLayer(scaleType) {
                 map.addLayer(window.armadorasNacionalTriangulosLayer);
             }
         } else {
-            AppData.load('datos/geo/empresas/armadoras.geojson').then(data => {
+            Promise.all([
+                AppData.load('datos/geo/empresas/armadoras.geojson'),
+                window.InfografiasArmadoras ? window.InfografiasArmadoras.cargar() : Promise.resolve(false)
+            ]).then(([data]) => {
                 window.armadorasRawData = data; // Cache
                 var triangleHtml = '<svg width="16" height="16" viewBox="0 0 24 24"><polygon points="12,2 22,22 2,22" fill="#00e5ff" stroke="#fff" stroke-width="2"/></svg>';
                 var triangleIcon = L.divIcon({ className: '', html: triangleHtml, iconSize: [16, 16], iconAnchor: [8, 8] });
@@ -356,7 +383,11 @@ function loadLayer(scaleType) {
                     onEachFeature: function (feature, layer) {
                         var armName = feature.properties.Empresa || feature.properties.NOMBRE || feature.properties.Nombre || 'Armadora';
                         var armEst = feature.properties.Estado || feature.properties.ESTADO || '';
-                        layer.bindPopup(`<b style="color:#00e5ff;">${armName}</b><br><span style="font-size:11px; color:#aaa;">Armadora Automotriz</span><br><span style="font-size:11px; color:#ccc;">${armEst}</span>`, { className: 'custom-popup' });
+                        var infografias = window.InfografiasArmadoras
+                            ? window.InfografiasArmadoras.bloqueDeArmadora(feature.properties, feature.geometry)
+                            : '';
+                        var popup = `<div style="font-family:'Noto Sans'; font-size:13px; min-width:210px;"><b style="color:#00e5ff; font-size:14px;">${AppUtils.escapar(armName)}</b><br><span style="font-size:11px; color:#aaa;">Armadora Automotriz</span><br><span style="font-size:11px; color:#ccc;">${AppUtils.escapar(armEst)}</span>${infografias}</div>`;
+                        layer.bindPopup(popup, { className: 'custom-popup', maxWidth: 320 });
                     }
                 }).addTo(map);
             }).catch(e => console.error("Error cargando armadoras.geojson:", e));
@@ -1655,9 +1686,9 @@ function actualizarPanelDerecho(escala) {
 }
 
 function showSection(id) {
-    // El Visor Institucional y los Indicadores requieren sesión iniciada — sus
-    // botones de nav ya están ocultos sin sesión (.auth-hidden), pero esto cubre
-    // además una llamada directa (p. ej. desde la consola) con la sesión vencida.
+    // El Visor Institucional y los Indicadores requieren sesión iniciada —
+    // sus botones ya están ocultos sin sesión (.auth-hidden), pero esto cubre
+    // además una llamada directa con la sesión vencida.
     if ((id === 'institucional' || id === 'indicadores') && sessionStorage.getItem('geodash_role') === null) {
         if (typeof openLoginModal === 'function') openLoginModal();
         return;
