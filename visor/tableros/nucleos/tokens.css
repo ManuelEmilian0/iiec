@@ -1,24 +1,18 @@
 /* tokens.css — variables de diseño que el visor espera del entorno de tableros de Claude.
    Cambiar aquí los colores, tipografías y espacios para adoptar la identidad gráfica del portal. */
 :root {
-  --color-fg: #1f1e1c; --color-fg-muted: #6b6862; --color-bg: #f6f5f2; --color-panel: #ffffff;
-  --color-border-line: #e3e1dc; --color-ok: #2f8a57; --color-warn: #b06a00; --color-bad: #c2473a;
-  --cds-text-secondary: #5f5c56;
-  --cds-chart-grid: #ebe9e4; --cds-chart-axis: #b9b5ad; --cds-chart-reference: #9a968e; --cds-chart-muted: #c9c6bf;
-  --cds-surface-popover: #ffffff; --cds-border: #dcd9d2; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.12);
+  color-scheme: dark;
+  --color-fg: #ecebe8; --color-fg-muted: #a7a39b; --color-bg: #1b1a18; --color-panel: #24231f;
+  --color-border-line: #3a3833; --color-ok: #2f8a57; --color-warn: #b06a00; --color-bad: #c2473a;
+  --cds-text-secondary: #b3afa7;
+  --cds-chart-grid: #34322d; --cds-chart-axis: #57544d; --cds-chart-reference: #7d7970; --cds-chart-muted: #56534c;
+  --cds-surface-popover: #2c2b27; --cds-border: #45423c; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.35);
   --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 20px; --cds-gap-xl: 28px; --cds-pad-lg: 18px;
   --cds-radius: 8px;
   --cds-font-size-caption: 12px; --cds-font-size-body: 15px; --cds-font-size-heading: 17px; --cds-font-size-title: 26px;
   --cds-font-weight-medium: 600;
   --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-anthropic-serif: Georgia, "Times New Roman", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-fg: #ecebe8; --color-fg-muted: #a7a39b; --color-bg: #1b1a18; --color-panel: #24231f; --color-border-line: #3a3833;
-    --cds-text-secondary: #b3afa7; --cds-chart-grid: #34322d; --cds-chart-axis: #57544d; --cds-chart-reference: #7d7970; --cds-chart-muted: #56534c;
-    --cds-surface-popover: #2c2b27; --cds-border: #45423c;
-  }
 }
 html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
 #dash-root { max-width: 1280px; margin: 0 auto; padding: 24px clamp(12px, 3vw, 32px) 48px; }

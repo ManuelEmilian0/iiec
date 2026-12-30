@@ -1,4 +1,4 @@
-# Estructura del repositorio (v0.5.0)
+# Estructura del repositorio (v0.5.1)
 
 La versión 0.2.0 reubicó los archivos en `visor/` y `datos/` sin cambiar su contenido; la equivalencia exacta de cada archivo está en [`EQUIVALENCIAS_RUTAS_v0.1.2_v0.2.0.csv`](EQUIVALENCIAS_RUTAS_v0.1.2_v0.2.0.csv). La versión 0.3.0 agrega las infografías PDF de las plantas armadoras (`datos/documentos/`) y el módulo que las muestra. La versión 0.5.0 agrega el tablero «Indicadores» (visor de los núcleos dinámicos): `visor/tableros/nucleos/`, `datos/tablas/nucleos/` y `docs/nucleos/`.
 

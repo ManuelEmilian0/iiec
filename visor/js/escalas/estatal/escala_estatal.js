@@ -18,7 +18,8 @@ function iniciarLogicaEstatal() {
         AppData.load('datos/geo/empresas/denue.geojson'),
         AppData.load('datos/geo/empresas/armadoras.geojson'),
         AppData.load('datos/geo/analisis/isocronas.geojson'),
-        AppData.load('datos/geo/empresas/Vinculacion_empresas_DENUE_2026.geojson')
+        AppData.load('datos/geo/empresas/Vinculacion_empresas_DENUE_2026.geojson'),
+        window.InfografiasArmadoras ? window.InfografiasArmadoras.cargar() : Promise.resolve(false)
     ]).then(([denueData, armadorasData, isocronasData, vinculacionData]) => {
         denueRawData = denueData;
         armadorasRawData = armadorasData;
@@ -279,6 +280,18 @@ function actualizarArmadorasPersistenteEstatal(nombreEstado) {
         onEachFeature: function (feature, layer) {
             window.animArmadoras.push(layer);
             layer.bindTooltip(feature.properties.NOMBRE || feature.properties.Nombre || "Planta", { permanent: true, direction: 'top', className: 'etiqueta-armadora', offset: [0, -15] });
+            var p = feature.properties;
+            var nombre = p.Empresa || p.EMPRESA || p.Nombre || p.NOMBRE || 'Armadora';
+            var estado = p.Estado || p.ESTADO || '';
+            var municipio = p.Municipio || p.MUNICIPIO || '';
+            var infografias = window.InfografiasArmadoras
+                ? window.InfografiasArmadoras.bloqueDeArmadora(p, feature.geometry)
+                : '';
+            var detalle = AppUtils.conDato([['Estado', estado], ['Municipio', municipio]])
+                .map(function (par) { return '<span style="font-size:11px; color:#ccc;">' + AppUtils.escapar(par[1]) + '</span>'; })
+                .join('<br>');
+            var popup = '<div style="font-family:\'Noto Sans\'; font-size:13px; min-width:210px;"><b style="color:#00e5ff; font-size:14px;">' + AppUtils.escapar(nombre) + '</b><br><span style="font-size:11px; color:#aaa;">Armadora Automotriz</span>' + (detalle ? '<br>' + detalle : '') + infografias + '</div>';
+            layer.bindPopup(popup, { className: 'custom-popup', maxWidth: 320 });
         }
     }).addTo(map);
 }
@@ -476,6 +489,17 @@ function dibujarArmadorasPuntos(features) {
         onEachFeature: function (feature, layer) {
             window.animArmadoras.push(layer);
             layer.bindTooltip(feature.properties.NOMBRE || feature.properties.Nombre || "Planta", { permanent: true, direction: 'top', className: 'etiqueta-armadora', offset: [0, -15] });
+            var p = feature.properties;
+            var nombre = p.Empresa || p.EMPRESA || p.Nombre || p.NOMBRE || 'Armadora';
+            var infografias = window.InfografiasArmadoras
+                ? window.InfografiasArmadoras.bloqueDeArmadora(p, feature.geometry)
+                : '';
+            var detalle = AppUtils.conDato([
+                ['Estado', p.Estado || p.ESTADO],
+                ['Municipio', p.Municipio || p.MUNICIPIO]
+            ]).map(function (par) { return '<span style="font-size:11px; color:#ccc;">' + AppUtils.escapar(par[1]) + '</span>'; }).join('<br>');
+            var popup = '<div style="font-family:\'Noto Sans\'; font-size:13px; min-width:210px;"><b style="color:#00e5ff; font-size:14px;">' + AppUtils.escapar(nombre) + '</b><br><span style="font-size:11px; color:#aaa;">Armadora Automotriz</span>' + (detalle ? '<br>' + detalle : '') + infografias + '</div>';
+            layer.bindPopup(popup, { className: 'custom-popup', maxWidth: 320 });
         }
     }).addTo(map);
 }

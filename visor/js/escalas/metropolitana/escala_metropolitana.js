@@ -81,7 +81,8 @@ function iniciarLogicaMetropolitana() {
         AppData.load('datos/geo/empresas/denue.geojson'),
         AppData.load('datos/geo/empresas/armadoras.geojson'),
         AppData.load('datos/geo/analisis/isocronas.geojson'),
-        AppData.load('datos/geo/empresas/Vinculacion_empresas_DENUE_2026.geojson')
+        AppData.load('datos/geo/empresas/Vinculacion_empresas_DENUE_2026.geojson'),
+        window.InfografiasArmadoras ? window.InfografiasArmadoras.cargar() : Promise.resolve(false)
     ]).then(([denueData, armadorasData, isocronasData, vinculacionData]) => {
         window.denueRawData = denueData;
         window.armadorasRawData = armadorasData;
@@ -271,6 +272,12 @@ function generarMenuMetropolitana(wrapper) {
                     ['Empleos', props.Empleos || props.EMPLEOS]
                 ]).map(function (par) { return par[0] + ': ' + AppUtils.escapar(par[1]); });
                 layer.bindTooltip(['<b>' + nombre + '</b>'].concat(filas).join('<br>'));
+                var infografias = window.InfografiasArmadoras
+                    ? window.InfografiasArmadoras.bloqueDeArmadora(props, feature.geometry)
+                    : '';
+                var detalle = filas.length ? '<br>' + filas.join('<br>') : '';
+                var popup = '<div style="font-family:\'Noto Sans\'; font-size:13px; min-width:210px;"><b style="color:#00e5ff; font-size:14px;">' + nombre + '</b><br><span style="font-size:11px; color:#aaa;">Armadora Automotriz</span>' + detalle + infografias + '</div>';
+                layer.bindPopup(popup, { className: 'custom-popup', maxWidth: 320 });
             }
         }).addTo(map);
     }

@@ -1,4 +1,4 @@
-/* Monografía (visor/js/modulos/monografia.js): cuestionario cerrado y aviso de progreso. Los botones Monografía e Infografía viven sobre el minimapa (map_controls.css, .mapa-acciones). */
+/* Monografía (visor/js/modulos/monografia.js): cuestionario cerrado, aviso de progreso y botón de la barra de navegación. */
 
 .mono-modal {
     position: fixed; inset: 0; z-index: 10050;

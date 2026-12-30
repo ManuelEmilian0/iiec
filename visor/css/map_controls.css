@@ -158,10 +158,10 @@ body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leafle
   margin: 0 !important;
 }
 .leaflet-pm-toolbar.leaflet-pm-draw {
-  bottom: 244px !important;   /* v0.4.1: 44 px más arriba, como las esferas, para dejar sitio a los botones Monografía e Infografía */
+  bottom: 200px !important;
 }
 .leaflet-pm-toolbar.leaflet-pm-edit {
-  bottom: 379px !important;
+  bottom: 335px !important;
 }
 
 /* 2. Recuadro de fuentes - Se mueve al menu izquierdo */
@@ -842,40 +842,6 @@ body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leafle
     font-size: 9px;
     transition: transform 0.25s ease;
 }
-/* v0.4.1: botones «Monografía» e «Infografía» justo encima del minimapa circular (#minimap-container: bottom 30 px, right 10 px,
-   150 x 150 px). Las esferas de datos duros y la barra de dibujo suben 44 px para no quedar debajo de ellos. */
-.mapa-acciones {
-  position: absolute;
-  right: 5px;
-  bottom: 186px;
-  z-index: 1000;
-  width: 160px;
-  display: flex;
-  gap: 6px;
-  pointer-events: auto;
-}
-.mapa-accion {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 6px 2px;
-  border: 1px solid #00e5ff;
-  border-radius: 14px;
-  background: rgba(17, 17, 17, 0.88);
-  color: #00e5ff;
-  font: 600 9.5px 'Noto Sans', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.2px;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
-  transition: background 0.2s, box-shadow 0.2s;
-}
-.mapa-accion:hover,
-.mapa-accion:focus-visible {
-  background: rgba(0, 60, 80, 0.95);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
-  outline: none;
-}
 #modulos-container.modulos-plegado .modulo-card { display: none !important; }
 #modulos-container:not(.modulos-plegado) .modulos-toggle-icono { transform: rotate(180deg); }
 
@@ -897,21 +863,31 @@ body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leafle
 #splash-3d canvas { width: 100% !important; height: 100% !important; display: block; }
 #splash-screen.splash-3d-listo #splash-3d { opacity: 1; }
 
-/* v0.4.1: la caja va en la parte inferior; la escena 3D usa solo el espacio libre de arriba (portada3d.js, reservarCaja), así que
-   ya no se superponen. */
-#splash-screen { align-items: flex-end; }
-
+.splash-contexto {
+  position: absolute;
+  right: 24px;
+  bottom: 44px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+}
 .splash-content.compacta {
+  position: relative;
+  left: auto;
+  bottom: auto;
   box-sizing: border-box;
-  width: min(430px, calc(100vw - 24px));
+  width: min(430px, calc(100vw - 48px));
   max-width: 430px;
-  margin-bottom: 40px;
   padding: 16px 20px 18px;
   background: rgba(6, 12, 24, 0.52);
   border: 1px solid rgba(0, 229, 255, 0.35);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 229, 255, 0.12);
-  max-height: calc(100vh - 56px - 40px);
+  max-height: calc(100vh - 260px);
   overflow-y: auto;
+  pointer-events: auto;
 }
 .splash-content.compacta .splash-logos { margin-bottom: 10px; }
 .splash-content.compacta .splash-logo { height: 40px; }
@@ -930,28 +906,16 @@ body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leafle
 .splash-content.compacta .splash-card:hover .card-question { margin-bottom: 6px; max-height: 60px; }
 .splash-content.compacta .splash-btn { font-size: 13px; padding: 8px 30px; }
 
-/* v0.4.1: en pantallas bajas la caja se compacta (la escena 3D usa el espacio que ella libera). */
-@media (max-height: 720px) {
-  .splash-content.compacta { margin-bottom: 30px; padding: 12px 18px 14px; }
-  .splash-content.compacta .splash-logos { margin-bottom: 6px; }
-  .splash-content.compacta .splash-logo { height: 32px; }
-  .splash-content.compacta .splash-title { font-size: 15px; margin-bottom: 5px; }
-  .splash-content.compacta .splash-mission { font-size: 10.5px; line-height: 1.4; margin-bottom: 8px; }
-  .splash-content.compacta .splash-cards { height: 84px; margin-bottom: 9px; }
-}
-@media (max-height: 560px) {
-  .splash-content.compacta .splash-cards { display: none; }
-}
-@media (max-width: 520px) {
-  .splash-content.compacta { margin-bottom: 54px; }   /* la fuente al pie ocupa dos renglones */
+.splash-flujos {
+  display: flex;
+  gap: 12px;
 }
 
-/* Insumos que México importa (izquierda) y exporta (derecha): listas junto a la caja. */
+/* Cajas de importaciones y exportaciones, agrupadas en la esquina inferior derecha. */
 .splash-hud {
-  position: absolute;
-  bottom: 44px;
-  z-index: 2;
-  width: 196px;
+  position: relative;
+  box-sizing: border-box;
+  width: 220px;
   padding: 12px 14px;
   color: #e8f1fa;
   font: 12px/1.35 'Noto Sans', sans-serif;
@@ -962,8 +926,6 @@ body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leafle
   transition: opacity 1.2s ease-out 0.4s;
   pointer-events: none;
 }
-.splash-hud-izq { left: 24px; }
-.splash-hud-der { right: 24px; }
 .splash-hud:empty { display: none; }
 #splash-screen.splash-3d-listo .splash-hud { opacity: 1; }
 .splash-hud h5 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
@@ -988,7 +950,20 @@ body:not(.scale-municipio):not(.scale-estatal):not(.scale-metropolitana) .leafle
 .splash-fuente:empty { display: none; }
 
 @media (max-width: 1180px) {
-  .splash-hud { display: none; }
+  .splash-flujos { display: none; }
+  .splash-content.compacta { max-height: calc(100vh - 56px); }
+}
+@media (max-width: 520px) {
+  .splash-contexto {
+    right: 12px;
+    bottom: 24px;
+    left: 12px;
+    align-items: stretch;
+  }
+  .splash-content.compacta {
+    width: 100%;
+    max-height: calc(100vh - 48px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   #splash-3d, .splash-hud { transition: none; }
