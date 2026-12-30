@@ -47,10 +47,10 @@ Formato de Commits Convencionales (Commits Convencionales, s. f.) en español: `
 | Barrera | Dónde | Qué bloquea |
 |---|---|---|
 | Hook `pre-commit` (`.githooks/`, activar con `git config core.hooksPath .githooks`) | máquina del autor | credenciales, archivos > 50 MB, JSON/GeoJSON inválido, JS con error de sintaxis, cambios de datos sin manifiesto |
-| CI `sintaxis-y-datos` (`docs/ci_propuesto/ci.yml`, por copiar a `.github/workflows/`) | GitHub Actions | sintaxis JS/Python y manifiesto al día |
+| CI `sintaxis-y-datos` (`.github/workflows/ci.yml`) | GitHub Actions | sintaxis JS/Python y manifiesto al día |
 | CI `visor` | GitHub Actions | `pytest tests`: carga, polígonos municipales, BUG-01, BUG-05, datos de armadoras y validez/peso de capas |
 | CI `base-de-datos` | GitHub Actions, servicio PostGIS 16-3.4 | migraciones, carga de datos reales, 26 reglas y diccionario de datos al día |
-| Plantilla de PR | `docs/ci_propuesto/pull_request_template.md` | lista de cero regresiones y decisiones abiertas |
+| Plantilla de PR | `.github/pull_request_template.md` | lista de cero regresiones y decisiones abiertas |
 
 **Protección de `main` (se configura una vez en el remoto):** exigir PR, los tres jobs de CI en verde, historial lineal de fusión `--no-ff`, sin *force push* y sin borrar la rama.
 
@@ -76,7 +76,7 @@ Revertir una entrega completa: `git revert -m 1 <commit-de-merge>`. Volver al es
 ## 8. Lo que falta (fuera de esta entrega)
 
 - Remoto (GitHub/GitLab institucional) y protección de `main`: requiere cuenta y política del IIEc.
-- Copiar `docs/ci_propuesto/ci.yml` y la plantilla de PR a `.github/` (las herramientas remotas no pueden escribir ahí), activar el CI en el remoto y registrar el resultado de la primera ejecución. El YAML está validado en sintaxis, pero no se ha ejecutado.
+- Registrar el resultado de la primera ejecución. El YAML está validado en sintaxis, pero no se ha ejecutado.
 - Decidir LFS vs. activos de *release* (sección 6).
 
 ## Fuentes

@@ -8,6 +8,7 @@
 *.md    text eol=lf
 *.yml   text eol=lf
 *.sh    text eol=lf
+*.bat   text eol=crlf
 .githooks/* text eol=lf
 
 # Datos: byte-exactos (sin conversion de EOL) y sin diff textual gigante

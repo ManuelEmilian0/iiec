@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 # ──────────────────────────────────────────────
 # Ruta base donde se encuentran los archivos parquet
 # ──────────────────────────────────────────────
-DATA_DIR = Path(r"C:\iiec\iiec-main\datos\modelos\tablas")
+DATA_DIR = Path(__file__).resolve().parents[1] / "tablas"
 
 # ──────────────────────────────────────────────
 # Coordenadas geográficas (lat, lon) por código de país ICIO

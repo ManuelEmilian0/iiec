@@ -4,8 +4,12 @@ Visor web multiescalar del IIEc-UNAM: escalas global, nacional, estatal, metropo
 
 ## Abrirlo en local
 
-1. Abre en VS Code la carpeta que contiene `index.html`.
-2. Instala la extensión **Live Server** y elige *Open with Live Server* sobre `index.html`.
+Con Python 3 instalado:
+
+- **Windows:** doble clic en `abrir_local.bat`.
+- **macOS o Linux:** `sh abrir_local.sh`.
+
+Se abre solo en el navegador. Alternativa sin Python: en VS Code, abre la carpeta que contiene `index.html`, instala la extensión **Live Server** y elige *Open with Live Server* sobre `index.html`.
 
 Hace falta internet: las librerías (Leaflet, Chart.js, Turf, Geoman), las fuentes y los mapas base se piden en línea. No abras `index.html` con doble clic; el navegador bloquea la lectura de los `.geojson` y `.csv`.
 
@@ -13,11 +17,13 @@ Hace falta internet: las librerías (Leaflet, Chart.js, Turf, Geoman), las fuent
 
 ```
 index.html     entrada del visor (se queda en la raíz)
+abrir_local.*  abren el visor en local (.bat para Windows, .sh para macOS y Linux)
 visor/         lo que carga el navegador: js/ (nucleo, escalas, modulos), css/, img/ y tableros/ (páginas autónomas)
 datos/         toda la información: geo/ (capas), tablas/, documentos/ (infografías PDF), modelos/, calidad/, manifiesto/
 db/            esquema PostgreSQL/PostGIS
-tools/         programas de apoyo: db/, etl/, git/, archivo_debug/
+tools/         programas de apoyo: local/, db/, etl/, git/, archivo_debug/
 tests/         pruebas del visor y de las capas
+.github/       integración continua (GitHub Actions) y plantilla de PR
 docs/          decisiones, arquitectura y equivalencias de rutas
 ```
 

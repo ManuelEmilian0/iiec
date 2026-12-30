@@ -14,7 +14,7 @@ Al iniciar sesión en el acceso institucional aparece, a la derecha de «Institu
 | `web/dash-runtime.js`, `tokens.css`, `vz.css`, `vz-*.js` | `visor/tableros/nucleos/` | Byte a byte iguales a los del paquete. |
 | `web/vendor/d3.min.js` (d3 7.9.2) | `visor/tableros/nucleos/vendor/d3.min.js` | Local; el visor no pide nada a internet. |
 | `web/data/*.json` (12 conjuntos) | `datos/tablas/nucleos/*.json` | Con el nombre del paquete (ver «Convención de nombres»). Entran al manifiesto de datos (158 → 170 archivos). |
-| `TRASLADO.md` | `docs/nucleos/TRASLADO_visor_nucleos.md` | Se renombra para no chocar con el `TRASLADO.md` de la raíz del repositorio. |
+| `TRASLADO.md` | `docs/nucleos/TRASLADO_visor_nucleos.md` | Copia única: la que estaba en la raíz era idéntica y se quitó. |
 | `inventario/*.csv`, esquema | `docs/nucleos/` | `esquema_datos.csv`, `inventario_calculos.csv`, `inventario_dibujos.csv`, `inventario_parametros.csv`. |
 | Marco, botón y carga diferida | `visor/js/modulos/indicadores.js`, `visor/css/indicadores.css`, `index.html`, `escala_global.js` (`showSection`) | Código nuevo del Geovisualizador. |
 | Pruebas | `tests/test_99_indicadores_nucleos.py` | 11 pruebas (datos y navegador). |

@@ -2,6 +2,14 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versionado: [SemVer](https://semver.org/lang/es/) (0.x = Entregable 1 en consolidación).
 
 ## [Sin publicar]
+### Agregado
+- `abrir_local.bat`, `abrir_local.sh` y `tools/local/servidor_local.py`: abren el visor en local en cualquier equipo con Python 3.
+### Cambiado
+- El CI y la plantilla de PR pasan de `docs/ci_propuesto/` a `.github/`, donde GitHub los ejecuta.
+- `LEEME.md` de la raíz pasa a `README.md`, para que GitHub lo muestre en la portada del repositorio.
+- `datos/modelos/codigos/main.py` busca sus tablas junto al código y ya no en `C:\iiec\iiec-main`.
+### Eliminado
+- `TRASLADO.md` de la raíz: copia idéntica de `docs/nucleos/TRASLADO_visor_nucleos.md`.
 
 ## [0.5.0] · 2026-12-09 · Indicadores: visor de los núcleos dinámicos en el acceso institucional
 ### Agregado

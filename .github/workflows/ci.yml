@@ -21,7 +21,7 @@ jobs:
       - name: Sintaxis de JavaScript
         run: for f in visor/js/*/*.js visor/js/*/*/*.js visor/tableros/*/*.js; do node --check "$f"; done
       - name: Sintaxis de Python
-        run: python -m compileall -q tools datos/modelos/codigos db/pruebas tests
+        run: python -m compileall -q -x archivo_debug tools datos/modelos/codigos db/pruebas tests
       - name: Manifiesto de datos al dia
         run: python tools/git/manifiesto.py verificar
 

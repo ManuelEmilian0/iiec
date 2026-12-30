@@ -13,8 +13,10 @@ La versión 0.2.0 reubicó los archivos en `visor/` y `datos/` sin cambiar su co
 
 ```
 index.html                  Entrada del visor (se abre desde aquí)
-LEEME.md                    Mapa rápido: dónde cambiar cada cosa
-CHANGELOG.md  CONTRIBUTING.md  TRASLADO.md
+README.md                   Mapa rápido: dónde cambiar cada cosa
+CHANGELOG.md  CONTRIBUTING.md
+abrir_local.bat  abrir_local.sh   Abren el visor en local
+.github/                    Integración continua (workflows/ci.yml) y plantilla de PR
 pytest.ini  .gitattributes  .gitignore  .githooks/
 
 visor/                      Todo lo que carga el navegador
@@ -80,10 +82,11 @@ tools/                      Programas de apoyo
 ├─ etl/                     auditoría, reparación, conciliación y normalización de datos;
 │                           optimizar_infografias.py e indexar_infografias.py (infografías PDF),
 │                           generar_ubicaciones.py y generar_contorno_nacional.py (ubicaciones y mapas esquemáticos)
+├─ local/                   servidor_local.py (lo usan abrir_local.bat y abrir_local.sh)
 ├─ git/                     manifiesto.py (generar y verificar el manifiesto)
 └─ archivo_debug/           Scripts puntuales de depuración y parcheo; no se mantienen
 tests/                      Pruebas del visor (Playwright) y de las capas
-docs/                       Decisiones, arquitectura de datos y de Git, CI propuesto, equivalencias de rutas
+docs/                       Decisiones, arquitectura de datos y de Git, equivalencias de rutas
 └─ nucleos/                 Documento de traslado del visor de los núcleos, esquema e inventarios, y LEEME.md (paquete → repositorio)
 ```
 
@@ -116,7 +119,7 @@ Generado leyendo las rutas que cada archivo de `visor/js/` carga.
 - **Una tabla:** colócala en `datos/tablas/<tema>/` y registra el hash igual que una capa.
 - **Una escala nueva:** crea `visor/js/escalas/<escala>/`, agrega su `<script>` en `index.html` y anota en la tabla de arriba qué datos usa.
 - **Un módulo nuevo:** crea el archivo en `visor/js/modulos/` y agrega su `<script>` en `index.html`.
-- **Un tablero nuevo (página autónoma):** colócalo en `visor/tableros/<nombre>/` con sus propias librerías y apunta sus rutas de datos a `datos/tablas/<tema>/` (desde `visor/tableros/<nombre>/` son `../../../datos/...`). Se muestra en un marco con un módulo como `visor/js/modulos/indicadores.js`. El hook de pre-commit y el CI propuesto revisan la sintaxis de sus `.js`.
+- **Un tablero nuevo (página autónoma):** colócalo en `visor/tableros/<nombre>/` con sus propias librerías y apunta sus rutas de datos a `datos/tablas/<tema>/` (desde `visor/tableros/<nombre>/` son `../../../datos/...`). Se muestra en un marco con un módulo como `visor/js/modulos/indicadores.js`. El hook de pre-commit y el CI revisan la sintaxis de sus `.js`.
 - **Una infografía de planta:** copia el PDF, nombrado `<Marca>_ID<id_ue>.pdf`, a `datos/documentos/infografias_armadoras/` y ejecuta `python3 tools/etl/indexar_infografias.py`. El programa valida que el `id_ue` exista en la base normalizada, que el polígono de la base coincida con el GeoJSON y que no haya dos PDF para la misma planta; si algo falla, no escribe el catálogo. Para reducir el peso de un PDF nuevo usa antes `python3 tools/etl/optimizar_infografias.py ORIGEN`.
 - **Una imagen:** colócala en la subcarpeta que corresponda de `visor/img/`. En CSS, la ruta es relativa al archivo `.css` (`../img/…`).
 
