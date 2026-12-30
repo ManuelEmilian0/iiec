@@ -148,19 +148,7 @@ function initMap() {
     };
     basemapGalleryControl.addTo(map);
 
-    // CONTROL DE DESCARGAS (Left of Layers)
-    var downloadControl = L.control({ position: 'topright' });
-    downloadControl.onAdd = function (map) {
-        var div = L.DomUtil.create('div', 'leaflet-bar leaflet-control leaflet-control-custom');
-        div.innerHTML = `
-            <div id="download-menu" class="download-menu-container">
-                <button class="auth-hidden auth-required-btn" onclick="descargarGeoJSON()" style="display:none;" title="Requiere iniciar sesión">⬇️ Descargar GeoJSON</button>
-            </div>
-        `;
-        L.DomEvent.disableClickPropagation(div);
-        return div;
-    };
-    downloadControl.addTo(map);
+    // v0.4.1: aquí estaba el control «Descargar GeoJSON» (solo aparecía con la sesión institucional); se quitó junto con window.descargarGeoJSON.
 
     // Funciones globales de exportación
     window.tomarCapturaPantalla = function () {
@@ -175,18 +163,6 @@ function initMap() {
             link.href = canvas.toDataURL("image/png");
             link.click();
         });
-    };
-
-    window.descargarGeoJSON = function () {
-        var filename = currentScaleType + '.geojson';
-        // En nacional, los puntos base son armadoras.geojson, pero también hay nacional.geojson
-        if (currentScaleType === 'nacional') filename = 'datos/geo/flujos/nacional.geojson';
-        var link = document.createElement('a');
-        link.href = filename;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
     };
 
     // Control de Fuente dinamico
@@ -1679,10 +1655,10 @@ function actualizarPanelDerecho(escala) {
 }
 
 function showSection(id) {
-    // El Visor Institucional requiere sesión iniciada — su botón de nav ya
-    // está oculto sin sesión (.auth-hidden), pero esto cubre además una
-    // llamada directa (p. ej. desde la consola) con la sesión vencida.
-    if (id === 'institucional' && sessionStorage.getItem('geodash_role') === null) {
+    // El Visor Institucional y los Indicadores requieren sesión iniciada — sus
+    // botones de nav ya están ocultos sin sesión (.auth-hidden), pero esto cubre
+    // además una llamada directa (p. ej. desde la consola) con la sesión vencida.
+    if ((id === 'institucional' || id === 'indicadores') && sessionStorage.getItem('geodash_role') === null) {
         if (typeof openLoginModal === 'function') openLoginModal();
         return;
     }
@@ -1708,6 +1684,7 @@ function showSection(id) {
         if (id === 'institucional' && typeof iniciarVisorInstitucional === 'function') {
             iniciarVisorInstitucional();
         }
+        if (id === 'indicadores' && window.AppIndicadores) window.AppIndicadores.iniciar();
     }
     document.querySelectorAll('.nav-button').forEach(n => {
         n.classList.remove('active');

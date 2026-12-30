@@ -1,4 +1,5 @@
-"""v0.4.0: portada con México en 3D (caja compacta al centro, contorno nacional encendido, insumos que importa y exporta)."""
+"""v0.4.0: portada con México en 3D (contorno nacional encendido, insumos que importa y exporta). v0.4.1: la caja compacta va abajo y no tapa la escena."""
+import io
 import json
 import re
 import subprocess
@@ -68,7 +69,7 @@ def test_todo_socio_de_los_flujos_tiene_region_y_nombre_en_la_portada():
 
 # ------------------------------------------------------------------ navegador
 @pytest.mark.e2e
-def test_portada_3d_muestra_las_cifras_reales_y_la_caja_va_centrada_y_compacta(nueva_pagina, base_url):
+def test_portada_3d_muestra_las_cifras_reales_y_la_caja_va_abajo_y_compacta(nueva_pagina, base_url):
     page, errores = nueva_pagina(1280, 800, args=WEBGL_ARGS)
     page.goto(base_url + "/index.html")
     page.wait_for_selector("#splash-screen.splash-3d-listo", timeout=20000)
@@ -82,11 +83,51 @@ def test_portada_3d_muestra_las_cifras_reales_y_la_caja_va_centrada_y_compacta(n
     assert top_imp == "CHINA" and f"China\n{_miles(imp[top_imp])}" in hud_i
     pie = page.inner_text("#splash-fuente")
     assert "OCDE" in pie and "2022" in pie and "MDD" in pie and "por región" in pie
-    caja = page.evaluate("""() => { const r = document.querySelector('.splash-content').getBoundingClientRect();
-        return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight }; }""")
-    assert abs(caja["cx"] - caja["vw"] / 2) <= 2 and abs(caja["cy"] - caja["vh"] / 2) <= 2, caja
+    caja = _caja(page)
+    assert abs(caja["cx"] - caja["vw"] / 2) <= 2, caja                 # centrada a lo ancho...
+    assert caja["top"] >= caja["vh"] * 0.4 and caja["bottom"] <= caja["vh"] - 20, caja   # ...pero en la parte inferior, sin tocar el borde
     assert caja["w"] <= 440 and caja["h"] <= caja["vh"] * 0.6, caja
     assert page.evaluate("getComputedStyle(document.getElementById('splash-canvas')).display") == "none"
+    assert [e for e in errores if "ReadPixels" not in e] == [], errores
+
+
+def _caja(page):
+    return page.evaluate("""() => { const r = document.querySelector('.splash-content').getBoundingClientRect();
+        const e = document.getElementById('splash-3d').getBoundingClientRect();
+        return { cx: r.left + r.width / 2, top: r.top, bottom: r.bottom, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, escena_bottom: e.bottom, escena_h: e.height }; }""")
+
+
+@pytest.mark.e2e
+@pytest.mark.parametrize("ancho,alto", [(1280, 800), (1366, 768), (1280, 720), (1920, 1080), (1024, 640), (420, 800)])
+def test_la_caja_de_inicio_no_se_superpone_al_mapa_3d(nueva_pagina, base_url, ancho, alto):
+    """Pide v0.4.1: «el recuadro central no debe superponerse al mapa en 3D». La escena 3D ocupa solo el espacio libre sobre la caja y,
+    en pixeles, nada de lo que dibuja (contorno, arcos, rotulos, halos) llega a la caja ni se corta por arriba."""
+    pil = pytest.importorskip("PIL.Image")
+    page, errores = nueva_pagina(ancho, alto, args=WEBGL_ARGS)
+    page.goto(base_url + "/index.html")
+    page.wait_for_selector("#splash-screen.splash-3d-listo", timeout=20000)
+    page.wait_for_timeout(1500)                 # termina la entrada de la caja (animacion de 1 s) y la escena se reencuadra
+    caja = _caja(page)
+    assert caja["escena_bottom"] <= caja["top"] + 1, caja                 # el lienzo 3D termina donde empieza la caja
+    assert caja["escena_h"] >= 150, caja                                  # y le queda espacio para dibujar
+    assert caja["bottom"] <= caja["vh"], caja                             # la caja cabe en la pantalla
+    im = pil.open(io.BytesIO(page.screenshot())).convert("RGB")
+    ancho_px = im.width
+    escala = ancho_px / caja["vw"]
+
+    def brillantes(y0, y1):
+        n = 0
+        for y in range(int(y0 * escala), int(y1 * escala)):
+            for x in range(0, ancho_px, 2):
+                r, g, b = im.getpixel((x, y))
+                if max(r, g, b) > 150:
+                    n += 1
+        return n
+
+    # nada del dibujo 3D en la franja inmediata sobre la caja (el borde de la caja se excluye) ni cortado en el borde superior
+    assert brillantes(max(0, caja["top"] - 12), caja["top"] - 2) == 0, "la escena 3D llega hasta la caja"
+    assert brillantes(0, 2) == 0, "la escena 3D se corta por arriba"
+    assert brillantes(0, caja["top"] - 2) > 200, "no se ve la escena 3D sobre la caja"
     assert [e for e in errores if "ReadPixels" not in e] == [], errores
 
 

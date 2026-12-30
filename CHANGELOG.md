@@ -3,6 +3,49 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versiona
 
 ## [Sin publicar]
 
+## [0.5.0] · 2026-12-09 · Indicadores: visor de los núcleos dinámicos en el acceso institucional
+### Agregado
+- **Botón «Indicadores»** en la barra superior, a la derecha de «Institucional». Aparece al iniciar sesión (clase `.auth-hidden`: `checkAuthUI()` lo muestra al entrar y lo oculta al salir) y abre la sección `#indicadores`, que lleva el visor «Desenvolvimiento y articulación de los núcleos dinámicos de México» (industria automotriz y SEIT, 2003–2025; responsable de contenido y datos: Joaquín, IIEc-UNAM) en un marco que ocupa todo el panel: siete capítulos, explorador por rama y diccionario, con el código del paquete sin modificar.
+  - `showSection('indicadores')` exige sesión igual que `'institucional'`: sin ella abre el formulario de acceso y no muestra la sección.
+  - El marco se llena la primera vez que se abre la sección (`visor/js/modulos/indicadores.js`, `AppIndicadores.iniciar`): quien no entra a Indicadores no descarga el visor (≈0.5 MB de código) ni los datos (≈2.1 MB, 12 archivos; dos de ellos se piden solo al abrir el capítulo o la pestaña que los usa). Después el marco se conserva, con sus filtros.
+  - Sin sesión, la página pública queda exactamente como en la 0.4.0.
+- **Visor de los núcleos** como página autónoma en `visor/tableros/nucleos/` (`index.html`, `dash-runtime.js`, `tokens.css`, `vz.css`, `vz-*.js`, d3 7.9.2 local en `vendor/`). Byte a byte igual al paquete salvo las 12 rutas de `DASH_DATASETS` en `index.html`. No pide nada a internet.
+- **Datos**: los 12 conjuntos `{rows, meta}` del visor en `datos/tablas/nucleos/` (cadenas 960 filas, fuentes 7, indicadores 27, mip_actividad 40, mip_bloques 18, mip_destino 10, mip_ramas 29, ramas 30, referencias 90, socios 6 383, socios_grupos 3 864, valores 4 452), con el nombre del paquete. El manifiesto de datos pasa de 158 a 170 archivos.
+- **Documentación del traslado** en `docs/nucleos/`: `TRASLADO_visor_nucleos.md`, el esquema de datos y los inventarios de cálculos (14), dibujos (40) y parámetros (30), más `LEEME.md` con el mapa paquete → repositorio.
+- Pruebas: `test_99_indicadores_nucleos.py` (11): los 12 conjuntos con sus filas, sin marcadores de ausencia ni rutas locales; las cifras de control de la sección 10 del documento de traslado recalculadas desde los JSON; el botón solo con sesión (entrando por el formulario real); la carga diferida; el visor dibuja sus 101 cifras vivas y sus gráficas sin errores de consola ni respuestas de error; las pestañas no tocan el hash de la página principal; cabe en el marco a 420 y 1280 px. La suite del visor pasa de 165 (0.4.1) a 176 pruebas; las 29 de BD no cambian.
+### Corregido
+- **Versiones de caché que la 0.4.1 no subió**: `portada3d.js` y los CSS importados por `style.css` que la 0.4.1 modificó (`map_controls.css`, `infografias.css`, `monografia.css`) conservaban su `?v=` anterior, así que el navegador podía seguir mostrando la portada o los botones de la 0.4.0 sin una recarga fuerte. Ahora `portada3d.js?v=1.1`, `map_controls.css?v=1.7`, `infografias.css?v=1.1` y `monografia.css?v=1.1`.
+### Cambiado
+- `.githooks/pre-commit` y `docs/ci_propuesto/ci.yml` revisan la sintaxis (`node --check`) también de `visor/tableros/*/*.js`.
+- `index.html`: `style.css?v=2.3`, `escala_global.js?v=3.7`, `portada3d.js?v=1.1` y el script nuevo `indicadores.js?v=1.0`; `visor/css/style.css` importa `indicadores.css`.
+### Conocido (no corregido)
+- **Datos y licencia.** La base «cadenas S+C» (`cadenas.json`) es una elaboración propia del proyecto a partir de la descomposición de la matriz ICIO y, según el documento de traslado, su difusión pública debe acordarse con el responsable del proyecto. Se integró completa por indicación del usuario; confirmar ese acuerdo antes de publicar el repositorio o el sitio.
+- **El acceso institucional es simulado en el navegador** (`MOCK_USERS` y `sessionStorage`): oculta el botón, no protege los archivos. La página del visor y los JSON se pueden abrir por URL sin iniciar sesión.
+- El visor sigue el tema (claro u oscuro) del sistema operativo (`prefers-color-scheme`); el Geovisualizador no. Con el sistema en claro se ve claro dentro del marco oscuro.
+- Los filtros del visor viven en el hash del propio marco: no se pueden compartir por enlace y se pierden al recargar la página.
+- A 420 px la barra superior ya se salía por la izquierda en la 0.4.0 (los primeros botones quedan fuera de pantalla); «Indicadores» agrega un botón de unos 104 px de ancho a esa barra. No se cambió el comportamiento de la barra.
+- Pendientes propios del visor (capítulo 1 con más gráficas de la MIP, panel de territorio, etc.): sección 11 de `docs/nucleos/TRASLADO_visor_nucleos.md`.
+
+## [0.4.1] · 2026-12-09 · Monografía directa, botones sobre el minimapa y portada sin traslape
+### Agregado
+- **Botones «Monografía» e «Infografía» sobre el minimapa circular** (`#mapa-btn-monografia`, `#mapa-btn-infografia`). «Monografía» sale de la barra horizontal.
+  - **Monografía directa**: ya no repite el cuestionario. Toma la escala, la ubicación, el tipo de análisis y los filtros que ya están elegidos en el visor y genera el PDF. El cuestionario solo se abre si falta algo (escala Global o ubicación sin elegir) y entonces arranca en la pregunta que falta. `AppMonografia.generarActual()` y `AppMonografia.leerVista()`.
+  - **Infografía**: abre una lista con las 31 plantas armadoras (agrupadas por marca) para ver su PDF en pantalla o descargarlo, sin pasar por el mapa municipal. `InfografiasArmadoras.abrirSelector()`. La lista se cierra con la X, con Esc o pulsando fuera, y el foco vuelve al botón.
+  - Las esferas de datos duros y la barra de dibujo (Geoman) suben 44 px para no quedar debajo de los botones.
+- Si el CDN de html2canvas no responde, la captura lo pide a cdnjs (1.4.1) antes de rendirse.
+- Pruebas: la suite del visor pasa de 143 a 165 (+22), todas en verde; las 29 de BD siguen en verde.
+### Corregido
+- **BUG-08 · la monografía salía con la captura del mapa sin información**: el cuestionario volvía a cargar la capa (`loadLayer()`) y borraba los filtros del visor, así que la captura mostraba el mapa vacío. Con la generación directa ya no se recarga nada. Además la copia del documento que usa html2canvas reiniciaba las animaciones y dejaba en blanco las tarjetas del «Marco normativo» (las que nacen con `opacity: 0`); ahora la copia termina sus animaciones antes de pintarse.
+- Si la monografía abrió el panel lateral para capturarlo, lo vuelve a plegar al terminar; si ya estaba abierto, lo deja como estaba.
+- **Portada**: el recuadro «Atlas de inteligencia multiescalar» va en la parte inferior y la escena 3D de México usa solo el espacio libre de arriba, sin quedar debajo de la caja (se mide con la altura real de la caja y se ajusta al cambiar el tamaño de la ventana). En pantallas bajas la caja se compacta; por debajo de 560 px de alto se ocultan las cuatro tarjetas.
+### Cambiado
+- Manual operativo: la ruta de monografía (6 pasos) apunta al botón nuevo y termina en «Generar con la vista actual»; la ruta de infografía pasa de 6 a 7 pasos (el primero es el botón «Infografía» con «Abrir la lista de plantas»; el último remite a la monografía).
+- `index.html`: `style.css?v=2.2`, `escala_global.js?v=3.6`, `infografias_armadoras.js?v=1.1`, `monografia.js?v=1.1`, `manual_operativo.js?v=1.1`.
+### Eliminado
+- El recuadro «Descargar GeoJSON» del usuario institucional (control del mapa de la escala Global y `window.descargarGeoJSON`).
+### Conocido (no corregido)
+- No se pudo reproducir en el entorno de pruebas (sin red ni mapas base reales) una captura sin capas vectoriales; las causas encontradas son las dos de BUG-08. Si el mapa base de tu equipo no permite CORS, el fondo del mapa puede seguir saliendo en blanco en el PDF (el resto sale igual).
+
 ## [0.4.0] · 2026-12-09 · Ubicación primero, portada 3D, monografía en PDF y manual operativo
 ### Agregado
 - **Ubicación geográfica como primer filtro** en las escalas Nacional, Estatal y Zona metropolitana (en Municipal ya era la entidad). Al elegirla el mapa se centra en ella y aparecen sus datos duros; solo entonces aparece el «Tipo de análisis».

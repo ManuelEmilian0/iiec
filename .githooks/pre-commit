@@ -24,7 +24,7 @@ if [ -n "$PY" ]; then
 fi
 # 4. sintaxis JS
 if command -v node >/dev/null 2>&1; then
-  for f in $(echo "$staged" | grep -E '^visor/js/.*\.js$'); do node --check "$f" 2>/dev/null || avisa "error de sintaxis JS: $f"; done
+  for f in $(echo "$staged" | grep -E '^visor/(js|tableros)/.*\.js$'); do node --check "$f" 2>/dev/null || avisa "error de sintaxis JS: $f"; done
 fi
 # 5. datos <-> manifiesto
 if [ -n "$PY" ] && echo "$staged" | grep -Eq '^(datos/geo/|datos/tablas/|datos/modelos/tablas/|datos/calidad/|datos/documentos/)' && ! echo "$staged" | grep -q '^datos/manifiesto/MANIFIESTO.csv$'; then

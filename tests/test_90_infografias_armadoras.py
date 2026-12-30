@@ -342,3 +342,104 @@ def test_el_popup_de_un_nodo_oem_ofrece_la_infografia_solo_si_existe(nueva_pagin
     page.locator(".infog-modal").wait_for(state="visible")
     assert page.inner_text(".infog-modal-titulo") == rotulo(POR_UE[1756])
     assert errores == [], errores
+
+
+# ---------------------------------------------------------------- v0.4.1: boton «Infografia» sobre el minimapa
+
+def abrir_selector(page):
+    page.click("#mapa-btn-infografia")
+    page.wait_for_selector("#infog-selector:not([hidden])")
+
+
+@pytest.mark.e2e
+def test_el_boton_infografia_lista_las_31_plantas_agrupadas_por_marca(nueva_pagina, base_url):
+    page, errores = nueva_pagina()
+    iniciar_visor(page, base_url)
+    abrir_selector(page)
+    assert page.locator("#infog-selector-planta option[value]:not([value=''])").count() == len(CATALOGO) == 31
+    grupos = page.eval_on_selector_all("#infog-selector-planta optgroup", "gs => gs.map(g => [g.label, g.querySelectorAll('option').length])")
+    esperados = {}
+    for i in CATALOGO:
+        esperados[i["marca"]] = esperados.get(i["marca"], 0) + 1
+    assert dict(grupos) == esperados and [g[0] for g in grupos] == sorted(esperados), grupos
+    # sin planta elegida no hay nada que ver ni descargar
+    assert page.eval_on_selector("#infog-selector-ver", "b => b.disabled") is True
+    assert page.get_attribute("#infog-selector-descargar", "aria-disabled") == "true"
+    assert not MARCADORES.search(page.inner_text("#infog-selector"))
+    assert errores == [], errores
+
+
+@pytest.mark.e2e
+def test_elegir_una_planta_permite_ver_y_descargar_su_pdf_y_el_foco_vuelve_al_boton(nueva_pagina, base_url):
+    page, errores = nueva_pagina()
+    iniciar_visor(page, base_url)
+    audi = next(i for i in CATALOGO if i["marca"] == "AUDI")
+    abrir_selector(page)
+    page.select_option("#infog-selector-planta", value=str(audi["id_ue"]))
+    assert page.eval_on_selector("#infog-selector-ver", "b => b.disabled") is False
+    enlace = page.locator("#infog-selector-descargar")
+    assert enlace.get_attribute("aria-disabled") == "false"
+    assert enlace.get_attribute("href") == f"datos/documentos/infografias_armadoras/{audi['archivo']}"
+    assert enlace.get_attribute("download") == audi["archivo"]
+    r = page.request.get(base_url + "/" + enlace.get_attribute("href"))
+    assert r.status == 200 and r.headers["content-type"] == "application/pdf" and r.body().startswith(b"%PDF-")
+    page.click("#infog-selector-ver")
+    page.locator(".infog-modal").wait_for(state="visible")
+    assert page.evaluate("document.getElementById('infog-selector').hidden") is True        # la lista cede el sitio al PDF
+    assert page.inner_text(".infog-modal .infog-modal-titulo") == rotulo(audi)
+    assert page.locator("object.infog-pdf").get_attribute("data").startswith(f"datos/documentos/infografias_armadoras/{audi['archivo']}")
+    page.keyboard.press("Escape")
+    page.locator(".infog-modal").wait_for(state="hidden")
+    assert page.evaluate("document.activeElement && document.activeElement.id") == "mapa-btn-infografia"
+    assert errores == [], errores
+
+
+@pytest.mark.e2e
+def test_la_lista_de_plantas_se_cierra_con_escape_con_la_equis_y_con_el_fondo_y_atrapa_el_tabulador(nueva_pagina, base_url):
+    page, errores = nueva_pagina()
+    iniciar_visor(page, base_url)
+    abrir_selector(page)
+    assert page.evaluate("document.activeElement.id") == "infog-selector-planta"            # el foco entra a la lista
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.closest('#infog-selector') !== null")        # y no se escapa al visor de abajo
+    for _ in range(4):
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.closest('#infog-selector') !== null")
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.getElementById('infog-selector').hidden") is True
+    assert page.evaluate("document.activeElement.id") == "mapa-btn-infografia"
+    abrir_selector(page)
+    page.click("[data-infog=cerrar-selector]")
+    assert page.evaluate("document.getElementById('infog-selector').hidden") is True
+    abrir_selector(page)
+    page.mouse.click(5, 5)                                                                  # el fondo oscuro
+    assert page.evaluate("document.getElementById('infog-selector').hidden") is True
+    assert errores == [], errores
+
+
+@pytest.mark.e2e
+def test_si_el_catalogo_no_carga_el_boton_avisa_y_no_abre_la_lista(nueva_pagina, base_url):
+    page, errores = nueva_pagina()
+    page.route("**/infografias_indice.json", lambda r: r.fulfill(status=404, body="no existe"))
+    iniciar_visor(page, base_url)
+    page.click("#mapa-btn-infografia")
+    page.wait_for_selector(".infog-aviso-flotante:not([hidden])")
+    assert "no están disponibles" in page.inner_text(".infog-aviso-flotante")
+    assert page.query_selector("#infog-selector") is None
+    assert [e for e in errores if not e.startswith("console.")] == [], errores
+
+
+# ---------------------------------------------------------------- v0.4.1: se quita «Descargar GeoJSON» del acceso institucional
+
+@pytest.mark.e2e
+def test_el_usuario_institucional_ya_no_ve_el_recuadro_descargar_geojson(nueva_pagina, base_url):
+    page, errores = nueva_pagina()
+    iniciar_visor(page, base_url)
+    for _ in range(2):                                                   # sin sesion y con sesion
+        assert page.locator("#download-menu").count() == 0
+        assert page.evaluate("typeof descargarGeoJSON") == "undefined"
+        assert "GeoJSON" not in page.inner_text("#map")
+        assert "Descargar" not in " ".join(page.eval_on_selector_all(".leaflet-control, .leaflet-control button", "es => es.map(e => e.textContent)"))
+        page.evaluate("sessionStorage.setItem('geodash_role', 'client'); checkAuthUI()")
+        page.wait_for_timeout(300)
+    assert errores == [], errores

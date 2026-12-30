@@ -201,16 +201,31 @@ window.Portada3D = (function () {
     }
 
     // ---------------------------------------------------------------- escena
+    var ALTO_MINIMO = 170;         // alto mínimo (px) que se le deja a la escena sobre la caja de inicio
+    var DESPLAZAR_Z = 6;           // la escena (socios y arcos arriba, México abajo) no es simétrica: se mueve la vista para centrarla
+    var DIST_MINIMA = 41;          // distancia mínima de la cámara: con la escena en el espacio libre de arriba, la escena llena ~85 % de su alto
+
+    /** v0.4.1: la caja de inicio va abajo; la escena 3D ocupa solo el espacio libre de arriba para que no se encimen. */
+    function reservarCaja(cont) {
+        var caja = document.querySelector('#splash-screen .splash-content');
+        if (!caja) { cont.style.bottom = ''; return; }
+        var mb = parseFloat(window.getComputedStyle(caja).marginBottom) || 0;
+        var pie = Math.round(caja.offsetHeight + mb + 14);
+        cont.style.bottom = Math.max(0, Math.min(pie, window.innerHeight - ALTO_MINIMO)) + 'px';
+    }
+
     function ajustar() {
         if (!est) return;
-        var cont = est.contenedor, w = cont.clientWidth || window.innerWidth, h = cont.clientHeight || window.innerHeight;
+        var cont = est.contenedor;
+        reservarCaja(cont);
+        var w = cont.clientWidth || window.innerWidth, h = cont.clientHeight || window.innerHeight;
         est.renderer.setSize(w, h, false);
         est.camara.aspect = w / h;
         var semiAncho = 25, fov = est.camara.fov * Math.PI / 180;
-        var dist = Math.max(48, semiAncho / (Math.tan(fov / 2) * est.camara.aspect) * 1.05);
+        var dist = Math.max(DIST_MINIMA, semiAncho / (Math.tan(fov / 2) * est.camara.aspect) * 1.05);
         var incl = 0.78;                                         // ~45 grados sobre el horizonte
-        est.camara.position.set(0, Math.sin(incl) * dist, Math.cos(incl) * dist);
-        est.camara.lookAt(0, 0, 0);
+        est.camara.position.set(0, Math.sin(incl) * dist, Math.cos(incl) * dist - DESPLAZAR_Z);
+        est.camara.lookAt(0, 0, -DESPLAZAR_Z);
         est.camara.updateProjectionMatrix();
         if (est.reducido && est.listo) cuadro(0);
     }
@@ -260,6 +275,11 @@ window.Portada3D = (function () {
                     reducido: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) };
             ajustar();
             window.addEventListener('resize', ajustar);
+            var cajaInicio = document.querySelector('#splash-screen .splash-content');
+            if (cajaInicio && window.ResizeObserver) {            // la caja cambia de alto al cargar la tipografía o al reacomodar el texto
+                est.observador = new ResizeObserver(function () { ajustar(); });
+                est.observador.observe(cajaInicio);
+            }
             var brillo = texturaBrillo();
 
             Promise.all([AppData.load(RUTA_CONTORNO), AppData.load(RUTA_FLUJOS)]).then(function (r) {
@@ -297,6 +317,7 @@ window.Portada3D = (function () {
         if (!est) return;
         window.cancelAnimationFrame(est.raf);
         window.removeEventListener('resize', ajustar);
+        if (est.observador) est.observador.disconnect();
         try {
             est.escena.traverse(function (o) {
                 if (o.geometry) o.geometry.dispose();

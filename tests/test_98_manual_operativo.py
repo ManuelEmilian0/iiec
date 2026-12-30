@@ -32,9 +32,9 @@ def test_el_manual_pregunta_la_ruta_y_cada_clic_lleva_al_siguiente_paso(nueva_pa
     page.click(".manual-ruta[data-ruta=monografia]")
     page.wait_for_selector("#manual-sig", state="visible")
     assert _paso(page) == "PASO 1 DE 6"
-    # 1: el foco es el boton Monografia y todo lo demas queda oscurecido
+    # 1: el foco es el boton Monografia (sobre el minimapa) y todo lo demas queda oscurecido
     foco = page.evaluate(FOCO)
-    boton = page.evaluate(RECT, "#nav-monografia")
+    boton = page.evaluate(RECT, "#mapa-btn-monografia")
     assert foco["l"] <= boton["l"] and foco["r"] >= boton["r"] and foco["b"] >= boton["b"], (foco, boton)
     assert "rgba(2, 8, 20, 0.8)" in foco["sombra"], foco["sombra"]
     # cada clic, en cualquier parte, avanza un paso
@@ -122,10 +122,12 @@ def test_ruta_de_la_monografia_enciende_el_componente_de_cada_paso_y_cierra_abri
         assert tarjeta[0] >= 0 and tarjeta[1] >= 0 and tarjeta[2] <= tarjeta[4] and tarjeta[3] <= tarjeta[5], (n, tarjeta)
         if n < 6:
             page.click("#manual-sig")
-    page.click("#manual-cta")                               # «Abrir el cuestionario»
+    page.wait_for_function("document.querySelectorAll('#nacional-ubicacion-select option').length > 5", timeout=30000)
+    assert page.inner_text("#manual-cta") == "Generar con la vista actual"
+    page.click("#manual-cta")                               # sin ubicacion elegida, el cuestionario se abre en la pregunta que falta
     page.wait_for_selector(".mono-modal:not([hidden])")
     assert page.query_selector(".manual-capa") is None
-    assert page.inner_text(".mono-pregunta") == "¿De qué escala quieres la monografía?"
+    assert page.inner_text(".mono-pregunta") == "¿Qué ubicación geográfica?"
     # y desde el cuestionario se vuelve al manual
     page.click("#mono-manual")
     page.wait_for_selector("#manual-sig", state="visible")
@@ -134,13 +136,21 @@ def test_ruta_de_la_monografia_enciende_el_componente_de_cada_paso_y_cierra_abri
 
 
 @pytest.mark.e2e
-def test_ruta_de_la_infografia_abre_la_escala_municipal_y_enciende_la_entidad(nueva_pagina, base_url):
+def test_ruta_de_la_infografia_empieza_en_el_boton_abre_la_escala_municipal_y_enciende_la_entidad(nueva_pagina, base_url):
     page, errores = _pagina(nueva_pagina, base_url)
     page.evaluate("ManualOperativo.iniciar('infografia')")
-    page.wait_for_function("document.querySelector('.manual-n').innerText === 'PASO 1 DE 6'")
+    page.wait_for_function("document.querySelector('.manual-n').innerText === 'PASO 1 DE 7'")
+    page.wait_for_selector("#manual-sig", state="visible")
+    page.wait_for_timeout(450)
+    # 1: el foco es el boton Infografia (sobre el minimapa) y la tarjeta ofrece abrir la lista de plantas
+    foco, boton = page.evaluate(FOCO), page.evaluate(RECT, "#mapa-btn-infografia")
+    assert foco["l"] <= boton["l"] and foco["r"] >= boton["r"] and foco["b"] >= boton["b"] and foco["t"] <= boton["t"], (foco, boton)
+    assert page.inner_text("#manual-cta") == "Abrir la lista de plantas"
+    page.click("#manual-sig")
+    page.wait_for_function("document.querySelector('.manual-n').innerText === 'PASO 2 DE 7'")
     page.wait_for_selector("#manual-sig", state="visible")
     page.click("#manual-sig")
-    page.wait_for_function("document.querySelector('.manual-n').innerText === 'PASO 2 DE 6'", timeout=20000)
+    page.wait_for_function("document.querySelector('.manual-n').innerText === 'PASO 3 DE 7'", timeout=20000)
     page.wait_for_selector("#manual-sig", state="visible")
     page.wait_for_timeout(500)
     assert page.evaluate("currentScaleType") == "municipio"
@@ -151,10 +161,10 @@ def test_ruta_de_la_infografia_abre_la_escala_municipal_y_enciende_la_entidad(nu
         page.click("#manual-sig")
         page.wait_for_selector("#manual-sig", state="visible")
         page.wait_for_timeout(300)
-    assert page.inner_text(".manual-n") == "PASO 5 DE 6"
+    assert page.inner_text(".manual-n") == "PASO 6 DE 7"
     assert page.evaluate("document.querySelector('.manual-foco').classList.contains('manual-foco-sin')") is True
     page.click("#manual-sig")
-    page.wait_for_function("document.querySelector('.manual-n').innerText === 'PASO 6 DE 6'")
+    page.wait_for_function("document.querySelector('.manual-n').innerText === 'PASO 7 DE 7'")
     page.wait_for_selector("#manual-cta", state="visible")
     page.click("#manual-cta")                               # lleva al manual de la monografia
     page.wait_for_function("document.querySelector('.manual-titulo') && document.querySelector('.manual-titulo').textContent === 'Empieza aquí'")
@@ -162,17 +172,29 @@ def test_ruta_de_la_infografia_abre_la_escala_municipal_y_enciende_la_entidad(nu
 
 
 @pytest.mark.e2e
+def test_la_tarjeta_del_manual_abre_la_lista_de_plantas(nueva_pagina, base_url):
+    page, errores = _pagina(nueva_pagina, base_url)
+    page.evaluate("ManualOperativo.iniciar('infografia')")
+    page.wait_for_selector("#manual-cta", state="visible")
+    page.click("#manual-cta")
+    page.wait_for_selector("#infog-selector:not([hidden])")
+    assert page.query_selector(".manual-capa") is None
+    assert _sin_ruido(errores) == [], errores
+
+
+@pytest.mark.e2e
 @pytest.mark.parametrize("ancho,alto", [(390, 800), (1024, 700)])
-def test_el_manual_cabe_en_pantallas_chicas(nueva_pagina, base_url, ancho, alto):
+@pytest.mark.parametrize("ruta,pasos", [("monografia", 6), ("infografia", 7)])
+def test_el_manual_cabe_en_pantallas_chicas(nueva_pagina, base_url, ancho, alto, ruta, pasos):
     page, errores = _pagina(nueva_pagina, base_url, ancho, alto)
-    page.evaluate("ManualOperativo.iniciar('monografia')")
-    for n in range(1, 7):
-        page.wait_for_function("n => document.querySelector('.manual-n') && document.querySelector('.manual-n').innerText === 'PASO ' + n + ' DE 6'", arg=n)
+    page.evaluate(f"ManualOperativo.iniciar('{ruta}')")
+    for n in range(1, pasos + 1):
+        page.wait_for_function("([n, p]) => document.querySelector('.manual-n') && document.querySelector('.manual-n').innerText === 'PASO ' + n + ' DE ' + p", arg=[n, pasos])
         page.wait_for_selector("#manual-sig", state="visible")
         page.wait_for_timeout(300)
         t = page.evaluate("(() => { const t = document.querySelector('.manual-tarjeta').getBoundingClientRect(), o = document.querySelector('.manual-omitir').getBoundingClientRect(); return { l: t.left, t: t.top, r: t.right, b: t.bottom, ob: o.top, w: innerWidth, h: innerHeight }; })()")
         assert t["l"] >= 0 and t["r"] <= t["w"] and t["t"] >= 0 and t["b"] <= t["h"], (n, t)
-        if n < 6:
+        if n < pasos:
             page.click("#manual-sig")
     page.click("#manual-omitir")
     assert _sin_ruido(errores) == [], errores

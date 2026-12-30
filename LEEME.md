@@ -1,6 +1,6 @@
 # Geovisualizador IIEc
 
-Visor web multiescalar del IIEc-UNAM: escalas global, nacional, estatal, metropolitana y municipal (AGEB), más los módulos institucional, de modelos de red y de red de proveeduría.
+Visor web multiescalar del IIEc-UNAM: escalas global, nacional, estatal, metropolitana y municipal (AGEB), más los módulos institucional, de modelos de red, de red de proveeduría y de indicadores de los núcleos dinámicos (este último, con sesión iniciada).
 
 ## Abrirlo en local
 
@@ -13,7 +13,7 @@ Hace falta internet: las librerías (Leaflet, Chart.js, Turf, Geoman), las fuent
 
 ```
 index.html     entrada del visor (se queda en la raíz)
-visor/         lo que carga el navegador: js/ (nucleo, escalas, modulos), css/ e img/
+visor/         lo que carga el navegador: js/ (nucleo, escalas, modulos), css/, img/ y tableros/ (páginas autónomas)
 datos/         toda la información: geo/ (capas), tablas/, documentos/ (infografías PDF), modelos/, calidad/, manifiesto/
 db/            esquema PostgreSQL/PostGIS
 tools/         programas de apoyo: db/, etl/, git/, archivo_debug/
@@ -29,7 +29,8 @@ El árbol completo, con cada subcarpeta y qué datos usa cada escala, está en [
 |---|---|
 | La lógica o los textos de una escala | `visor/js/escalas/<escala>/` |
 | Funciones compartidas, login, la guía inicial, la ubicación geográfica o la portada 3D | `visor/js/nucleo/` |
-| El módulo institucional, de modelos, de red de proveeduría, la monografía o el manual operativo | `visor/js/modulos/` |
+| El módulo institucional, de modelos, de red de proveeduría, de indicadores, la monografía o el manual operativo | `visor/js/modulos/` |
+| El tablero «Indicadores» (visor de los núcleos dinámicos) | `visor/tableros/nucleos/`; sus datos en `datos/tablas/nucleos/`; ver [`docs/nucleos/LEEME.md`](docs/nucleos/LEEME.md) |
 | Colores, tamaños o diseño | `visor/css/` |
 | Un logo, un ícono o un diagrama | `visor/img/<tipo>/` |
 | Una capa del mapa | `datos/geo/<tema>/` |

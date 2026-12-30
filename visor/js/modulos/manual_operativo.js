@@ -4,8 +4,9 @@
  * Un botón «Omitir manual», igual al «Entendido» de la guía rápida (onboarding.js), lo cierra en cualquier momento.
  *
  * Dos rutas:
- *   monografia  : cómo generar la monografía en PDF (monografia.js)
+ *   monografia  : cómo generar la monografía en PDF con la vista actual (monografia.js)
  *   infografia  : cómo ver y descargar la infografía de una planta armadora (infografias_armadoras.js)
+ * Los dos botones que explican (Monografía e Infografía) están sobre el minimapa: #mapa-btn-monografia y #mapa-btn-infografia.
  * Sin ruta, el manual empieza preguntando cuál de las dos.
  *
  * Teclado: clic en cualquier parte, el botón «Siguiente» o → avanzan; ← retrocede; Esc omite.
@@ -70,26 +71,29 @@
         monografia: {
             titulo: 'Manual operativo · Monografía',
             pasos: [
-                { objetivo: '#nav-monografia', lado: 'abajo', preparar: irAlMapa, titulo: 'Empieza aquí',
-                    texto: 'El botón Monografía abre un cuestionario cerrado: tú eliges, el visor aplica cada respuesta y al final descarga un PDF de una hoja.' },
-                { objetivo: '#scale-box', lado: 'derecha', preparar: abrirPanel, titulo: 'Pregunta 1 · Escala',
-                    texto: 'La primera pregunta es la escala: Nacional, Estatal, Zona metropolitana o Municipal. Son las mismas escalas de este panel.' },
-                { objetivo: '#filter-container-box', lado: 'derecha', titulo: 'Preguntas 2 y 3 · Ubicación y tipo de análisis',
-                    texto: 'Después eliges la ubicación geográfica y el tipo de análisis. Cada respuesta se aplica en estos filtros, en el mismo orden en que los usarías tú. Si el análisis pide más datos (grupo, subsector, municipio, índice…), se preguntan uno por uno y puedes generar con lo elegido hasta ahí.' },
+                { objetivo: '#mapa-btn-monografia', lado: 'izquierda', preparar: irAlMapa, titulo: 'Empieza aquí',
+                    texto: 'El botón Monografía, sobre el minimapa, genera un PDF de una hoja con lo que tienes elegido en el visor, sin volver a preguntarte. Primero deja el mapa como lo quieres ver; los pasos siguientes te dicen cómo.' },
+                { objetivo: '#scale-box', lado: 'derecha', preparar: abrirPanel, titulo: 'Paso 1 · Escala',
+                    texto: 'Elige la escala: Nacional, Estatal, Zona metropolitana o Municipal. La monografía toma la escala que esté activa.' },
+                { objetivo: '#filter-container-box', lado: 'derecha', titulo: 'Paso 2 · Ubicación, tipo de análisis y filtros',
+                    texto: 'Elige la ubicación geográfica, el tipo de análisis y los filtros que pida (grupo, subsector, municipio, índice…). Todo lo que quede elegido aquí va al PDF tal cual; lo que dejes sin elegir no se aplica.' },
                 { rect: regionDelMapa, lado: 'dentro', titulo: 'La captura',
-                    texto: 'La monografía captura la pantalla completa tal como esté: mapa, panel y gráficas. Si quieres un encuadre distinto, muévelo antes de generarla.' },
+                    texto: 'La monografía captura la pantalla completa tal como esté: mapa, panel y gráficas. Si quieres un encuadre distinto, muévelo antes de generarla; el panel lateral se abre solo si estaba plegado.' },
                 { objetivo: ['#legend-overlay', '#left-sidebar-container'], lado: 'derecha', titulo: 'Simbología y localización',
                     texto: 'La simbología activa va en una franja del PDF, junto a un mapa de México con la entidad federativa resaltada.' },
-                { objetivo: '#nav-monografia', lado: 'abajo', titulo: 'Genera el PDF',
-                    texto: 'Al terminar pulsa «Generar monografía (PDF)». La hoja lleva título, escala, filtros, fecha, captura, simbología, localización y fuentes en APA 7.',
-                    cta: { texto: 'Abrir el cuestionario', accion: function () { if (window.AppMonografia) window.AppMonografia.abrir(); } } }
+                { objetivo: '#mapa-btn-monografia', lado: 'izquierda', titulo: 'Paso 3 · Genera el PDF',
+                    texto: 'Pulsa Monografía y se descarga el PDF: título, escala, filtros, fecha, captura, simbología, localización y fuentes en APA 7. Si todavía no has elegido la ubicación, se abre un cuestionario corto que te la pide.',
+                    cta: { texto: 'Generar con la vista actual', accion: function () { if (window.AppMonografia) window.AppMonografia.generarActual(); } } }
             ]
         },
         infografia: {
             titulo: 'Manual operativo · Infografía',
             pasos: [
-                { objetivo: '#btn-municipio', lado: 'derecha', preparar: abrirPanel, titulo: 'Escala Municipal',
-                    texto: 'Las plantas armadoras con infografía se consultan en la escala Municipal. El manual la abre por ti para mostrarte el camino.' },
+                { objetivo: '#mapa-btn-infografia', lado: 'izquierda', preparar: irAlMapa, titulo: 'Botón Infografía',
+                    texto: 'El botón Infografía, sobre el minimapa, abre la lista de las plantas armadoras: eliges una y puedes verla en pantalla o descargar su PDF.',
+                    cta: { texto: 'Abrir la lista de plantas', accion: function () { if (window.InfografiasArmadoras) window.InfografiasArmadoras.abrirSelector(); } } },
+                { objetivo: '#btn-municipio', lado: 'derecha', preparar: abrirPanel, titulo: 'También en la escala Municipal',
+                    texto: 'Las plantas también se consultan en la escala Municipal, sobre su polígono. El manual la abre por ti para mostrarte el camino.' },
                 { objetivo: '#municipal-estado-select', lado: 'derecha', preparar: entrarAMunicipal, titulo: 'Elige la entidad',
                     texto: 'Elige una entidad con plantas armadoras (por ejemplo Puebla o Aguascalientes). En el mapa aparecen los polígonos de las plantas.' },
                 { rect: regionDelMapa, lado: 'dentro', titulo: 'Haz clic en un polígono',
@@ -98,8 +102,8 @@
                     texto: 'Desde la simbología puedes encender o apagar los polígonos de las plantas si te estorban en el mapa.' },
                 { objetivo: '.nav-button.auth-hidden', lado: 'abajo', titulo: 'También por fabricante (OEM)',
                     texto: 'Con la sesión iniciada, en Institucional › Red de proveeduría puedes elegir un fabricante (OEM): aparecen las fichas de todas sus plantas con los mismos botones.' },
-                { objetivo: '#nav-monografia', lado: 'abajo', titulo: '¿Y la monografía?',
-                    texto: 'La infografía es el PDF de UNA planta. Para un PDF de lo que estás viendo (escala, ubicación y análisis), usa el botón Monografía.',
+                { objetivo: '#mapa-btn-monografia', lado: 'izquierda', titulo: '¿Y la monografía?',
+                    texto: 'La infografía es el PDF de UNA planta. Para un PDF de lo que estás viendo (escala, ubicación y análisis), usa el botón Monografía, junto a Infografía.',
                     cta: { texto: 'Ver el manual de la monografía', accion: function () { iniciar('monografia'); } } }
             ]
         }

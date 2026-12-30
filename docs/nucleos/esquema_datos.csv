@@ -1,0 +1,85 @@
+conjunto,archivo,filas,campo,tipo,nulos,distintos,ejemplo
+valores,valores.json,4452,rama,texto,0,30,3336
+valores,valores.json,4452,anio,número,0,23,2003
+valores,valores.json,4452,fuente,texto,0,4,Balanza comercial
+valores,valores.json,4452,indicador,texto,0,24,bc_M
+valores,valores.json,4452,valor,número,0,4423,5173.956193820038
+indicadores,indicadores.json,27,id,texto,0,27,bc_X
+indicadores,indicadores.json,27,nombre,texto,0,27,Exportaciones
+indicadores,indicadores.json,27,fuente,texto,0,5,Balanza comercial
+indicadores,indicadores.json,27,unidad,texto,0,11,millones de dólares FOB corrientes
+indicadores,indicadores.json,27,tipo_dato,texto,0,4,Armonizado
+indicadores,indicadores.json,27,expresion,texto,0,4,Monto
+indicadores,indicadores.json,27,etapa,texto,0,3,Insumo
+indicadores,indicadores.json,27,formula,texto,0,26,Suma de las fracciones TIGIE asignadas a la rama (pesos W6 p
+indicadores,indicadores.json,27,nivel,texto,0,8,Rama SCIAN 2023
+indicadores,indicadores.json,27,anios,texto,0,5,2003–2025
+indicadores,indicadores.json,27,script,texto,0,10,"35_bcmm_extraer.py, 35_bcmm_rama_pais.py"
+indicadores,indicadores.json,27,figuras,texto,0,13,"27a, 27b, 35a"
+indicadores,indicadores.json,27,regla,texto,0,8,Montos en dólares: no se suman ni restan con montos en pesos
+ramas,ramas.json,30,rama,texto,0,30,3336
+ramas,ramas.json,30,nombre,texto,0,30,"Motores de combustión interna, turbinas y transmisiones"
+ramas,ramas.json,30,nucleo,texto,0,2,Automotriz
+ramas,ramas.json,30,solo_perimetro_icio,booleano,0,2,False
+ramas,ramas.json,30,tipo,texto,0,2,Manufactura
+ramas,ramas.json,30,en_balanza,booleano,0,2,True
+ramas,ramas.json,30,en_mip,booleano,0,2,True
+ramas,ramas.json,30,en_censos,booleano,0,2,True
+ramas,ramas.json,30,en_icio,booleano,0,2,False
+ramas,ramas.json,30,etiqueta,texto,0,30,"3336 Motores de combustión interna, turbinas y transmisiones"
+socios,socios.json,6383,anio,número,0,23,2003
+socios,socios.json,6383,flujo,texto,0,2,Exportaciones
+socios,socios.json,6383,rama,texto,0,14,3336
+socios,socios.json,6383,socio,texto,0,49,Estados Unidos
+socios,socios.json,6383,musd,número,0,6383,2147.6824690781323
+socios_grupos,socios_grupos.json,3864,rama,texto,0,14,3336
+socios_grupos,socios_grupos.json,3864,anio,número,0,23,2003
+socios_grupos,socios_grupos.json,3864,socio,texto,0,12,Alemania
+socios_grupos,socios_grupos.json,3864,X,número,0,1931,0.0346
+socios_grupos,socios_grupos.json,3864,M,número,0,2675,0.4926
+socios_grupos,socios_grupos.json,3864,saldo,número,0,2993,-0.458
+socios_grupos,socios_grupos.json,3864,saldo_n,número,0,2941,-86.88
+cadenas,cadenas.json,960,nucleo,texto,0,2,Automotriz
+cadenas,cadenas.json,960,anio,número,0,20,2003
+cadenas,cadenas.json,960,socio,texto,0,12,Alemania
+cadenas,cadenas.json,960,medida,texto,0,2,Bruto
+cadenas,cadenas.json,960,X,número,0,960,1.095654384764739
+cadenas,cadenas.json,960,M,número,0,960,2.1744824036221524
+cadenas,cadenas.json,960,saldo,número,0,960,-1.0788280188574133
+cadenas,cadenas.json,960,saldo_n,número,0,960,-32.99030250626252
+cadenas,cadenas.json,960,peso,número,0,960,5.327844670424781
+mip_bloques,mip_bloques.json,18,nucleo,texto,0,2,Automotriz
+mip_bloques,mip_bloques.json,18,flujo,texto,0,3,Compras importadas
+mip_bloques,mip_bloques.json,18,bloque,texto,0,3,Mismo núcleo
+mip_bloques,mip_bloques.json,18,mdp,número,0,16,569204.693
+fuentes,fuentes.json,7,fuente,texto,0,7,MIP 2018
+fuentes,fuentes.json,7,archivo,texto,0,7,"tabulados_MIP.zip (MIP_19 nacional, MIP_38 importada)"
+fuentes,fuentes.json,7,sha256,texto,0,7,370363ed3cd3b2ea43e1f9ec8d7ca09cb6f695ce38af28ac9402bb4479b5
+fuentes,fuentes.json,7,anios,texto,0,6,2018
+fuentes,fuentes.json,7,unidad,texto,0,6,"millones de pesos, precios básicos"
+fuentes,fuentes.json,7,pasos,texto,0,6,"10, 11, 12, 16, 17, 25, 26, 26s"
+referencias,referencias.json,90,referencia,texto,0,2,Manufactura global
+referencias,referencias.json,90,anio,número,0,22,2003
+referencias,referencias.json,90,indicador,texto,0,6,pct_ci_imp
+referencias,referencias.json,90,valor,número,0,89,59.809
+mip_destino,mip_destino.json,10,nucleo,texto,0,2,Automotriz
+mip_destino,mip_destino.json,10,orden,número,0,5,0
+mip_destino,mip_destino.json,10,destino,texto,0,5,Intermedias al mismo núcleo
+mip_destino,mip_destino.json,10,mdp,número,0,10,256744.786
+mip_destino,mip_destino.json,10,pct,número,0,10,6.97
+mip_actividad,mip_actividad.json,40,nucleo,texto,0,2,Automotriz
+mip_actividad,mip_actividad.json,40,origen,texto,0,2,Nacional
+mip_actividad,mip_actividad.json,40,actividad,texto,0,10,Mismo núcleo
+mip_actividad,mip_actividad.json,40,mdp,número,0,39,256744.786
+mip_actividad,mip_actividad.json,40,pct,número,0,36,21.84
+mip_ramas,mip_ramas.json,29,nucleo,texto,0,4,Automotriz
+mip_ramas,mip_ramas.json,29,rama,texto,0,26,3336
+mip_ramas,mip_ramas.json,29,nombre,texto,0,26,"Motores de combustión interna, turbinas y transmisiones"
+mip_ramas,mip_ramas.json,29,X,número,0,24,129822.58
+mip_ramas,mip_ramas.json,29,M,número,0,27,264153.734
+mip_ramas,mip_ramas.json,29,produccion,número,0,29,154822.58
+mip_ramas,mip_ramas.json,29,insumos_imp,número,0,29,29039.84
+mip_ramas,mip_ramas.json,29,saldo,número,0,27,-134331.154
+mip_ramas,mip_ramas.json,29,orientacion,número,0,24,83.85
+mip_ramas,mip_ramas.json,29,intensidad_imp,número,0,29,18.76
+mip_ramas,mip_ramas.json,29,penetracion,número,0,27,91.35

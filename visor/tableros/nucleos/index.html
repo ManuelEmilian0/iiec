@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desenvolvimiento y articulación de los núcleos dinámicos de México</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="tokens.css">
+  <script src="vendor/d3.min.js"></script>
+  <script>
+  window.DASH_DATASETS = {
+    valores: '../../../datos/tablas/nucleos/valores.json',
+    indicadores: '../../../datos/tablas/nucleos/indicadores.json',
+    ramas: '../../../datos/tablas/nucleos/ramas.json',
+    socios: '../../../datos/tablas/nucleos/socios.json',
+    socios_grupos: '../../../datos/tablas/nucleos/socios_grupos.json',
+    cadenas: '../../../datos/tablas/nucleos/cadenas.json',
+    mip_bloques: '../../../datos/tablas/nucleos/mip_bloques.json',
+    fuentes: '../../../datos/tablas/nucleos/fuentes.json',
+    referencias: '../../../datos/tablas/nucleos/referencias.json',
+    mip_destino: '../../../datos/tablas/nucleos/mip_destino.json',
+    mip_actividad: '../../../datos/tablas/nucleos/mip_actividad.json',
+    mip_ramas: '../../../datos/tablas/nucleos/mip_ramas.json'
+  };
+  </script>
+  <script src="dash-runtime.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<!-- ===== Inicio del contenido original del visor (36_visor/pagina/index.html) ===== -->
+<meta name='dash-one-writer'>
+<meta name='dash-form' content='freeform'>
+<link rel='stylesheet' href='vz.css'>
+<div class='vz'>
+
+<header id='portada'>
+  <p class='vz-tagline'>Análisis de datos · Instituto de Investigaciones Económicas, UNAM</p>
+  <h1>Desenvolvimiento y articulación de los núcleos dinámicos de México</h1>
+  <p class='vz-sub'>Análisis de la articulación interna y de la balanza comercial · industria automotriz y sector electrónico, informático y de telecomunicaciones (SEIT), 2003–2025</p>
+  <p class='vz-obj'>Objetivo: partir de la articulación productiva de los dos núcleos dinámicos en 2018 —entre sí, con el resto de la economía y con el exterior— para describir cómo se transformó su balanza comercial entre 2003 y 2025, por núcleo y por rama, y contrastarla con el contenido doméstico de su producción exportadora y con el valor agregado que realmente se intercambia con cada socio.</p>
+  <p class='vz-tesis'>La balanza comercial de los núcleos se transformó en escala y en signo, pero no en contenido doméstico: el vínculo con proveedores nacionales es la variable que no ha crecido.</p>
+  <ul class='vz-nav' aria-label='Capítulos'>
+    <li><a href='#cap-articulacion'>1 · Articulación 2018</a></li>
+    <li><a href='#cap-saldo'>2 · Saldo por núcleo</a></li>
+    <li><a href='#cap-ramas'>3 · Ramas</a></li>
+    <li><a href='#cap-contenido'>4 · Contenido doméstico</a></li>
+    <li><a href='#cap-dependencia'>5 · Saldo y dependencia</a></li>
+    <li><a href='#cap-socios'>6 · Socios</a></li>
+    <li><a href='#cap-conclusiones'>7 · Conclusiones</a></li>
+    <li><a href='#explorar'>Explorar por rama</a></li>
+    <li><a href='#diccionario'>Diccionario y fuentes</a></li>
+  </ul>
+</header>
+
+<section id='cap-articulacion' class='vz-card'>
+  <p class='vz-cap-n'>Capítulo 1</p>
+  <h2>Articulación productiva de los núcleos, 2018: entre sí, con el resto de la economía y con el exterior</h2>
+  <p class='vz-prose'>El punto de partida es la Matriz de Insumo-Producto 2018. Los dos núcleos compran más insumos importados que nacionales: de cada 100 pesos de compras intermedias, <b data-draw='num' data-source='articulacion' data-field='abast_nac_pct' data-where='nucleo=Automotriz' data-fmt='num1' class='dash-skeleton'></b> son nacionales en la industria automotriz y <b data-draw='num' data-source='articulacion' data-field='abast_nac_pct' data-where='nucleo=SEIT' data-fmt='num1' class='dash-skeleton'></b> en el SEIT. Entre ellos casi no hay vínculo: lo que cada uno compra en México al otro núcleo es <b data-draw='num' data-source='articulacion' data-field='nac_otro_pct' data-where='nucleo=Automotriz' data-fmt='num1' class='dash-skeleton'></b> % y <b data-draw='num' data-source='articulacion' data-field='nac_otro_pct' data-where='nucleo=SEIT' data-fmt='num1' class='dash-skeleton'></b> % de sus compras nacionales. Su articulación interna pasa por el resto de la economía, que provee <b data-draw='num' data-source='articulacion' data-field='nac_resto_pct' data-where='nucleo=Automotriz' data-fmt='num1' class='dash-skeleton'></b> % y <b data-draw='num' data-source='articulacion' data-field='nac_resto_pct' data-where='nucleo=SEIT' data-fmt='num1' class='dash-skeleton'></b> % de esas compras (comercio, metálicas básicas, plástico, servicios de apoyo).</p>
+  <p class='vz-prose'>Hacia adelante, los núcleos venden sobre todo al exterior: las exportaciones son <b data-draw='num' data-source='articulacion' data-field='orient_pct' data-where='nucleo=Automotriz' data-fmt='num1' class='dash-skeleton'></b> % de la producción de la automotriz y <b data-draw='num' data-source='articulacion' data-field='orient_pct' data-where='nucleo=SEIT' data-fmt='num1' class='dash-skeleton'></b> % de la del SEIT, mientras sus ventas intermedias al resto de la economía son <b data-draw='num' data-source='articulacion' data-field='vent_resto_pct' data-where='nucleo=Automotriz' data-fmt='num1' class='dash-skeleton'></b> % y <b data-draw='num' data-source='articulacion' data-field='vent_resto_pct' data-where='nucleo=SEIT' data-fmt='num1' class='dash-skeleton'></b> %. Esta estructura —insumos del exterior, ventas al exterior y poco tejido entre ellos— es la que la balanza comercial expresa en los capítulos siguientes.</p>
+  <div class='vz-tabs' role='tablist' aria-label='Vistas del capítulo 1'>
+    <button type='button' class='vz-tab' role='tab' data-param='ar_vista' data-value='bloques'>Compras y ventas por bloque</button>
+    <button type='button' class='vz-tab' role='tab' data-param='ar_vista' data-value='destino'>Destino de las ventas</button>
+    <button type='button' class='vz-tab' role='tab' data-param='ar_vista' data-value='proveedores'>Proveedores: nacional frente a importado</button>
+    <button type='button' class='vz-tab' role='tab' data-param='ar_vista' data-value='ramas'>Por rama: orientación e insumos importados</button>
+  </div>
+  <div data-vista-of='ar_vista' data-vista='bloques'>
+    <div class='vz-ctrl'>
+      <label>Escala
+        <select class='dash-select' data-param='ar_mod' aria-label='Escala'>
+          <option value='pct'>Cada barra al 100 %</option>
+          <option value='abs'>Montos en escala común</option>
+        </select>
+      </label>
+    </div>
+    <div class='vz-legend' style='margin-top:10px'><span>Bloque de la contraparte:</span><span>Mismo núcleo: color del núcleo</span><span>Otro núcleo: color del otro núcleo</span><span><i data-draw='sw' data-i='m'></i>Resto de la economía</span></div>
+    <div class='vz-chart' style='min-height:420px' data-draw='ar-bloques' data-source='mip_bloques'></div>
+    <p class='vz-src'>Compras: de quién compra el núcleo; ventas intermedias: a quién vende insumos dentro del país. Sin diagonal: no se cuenta la transacción de cada clase consigo misma. Con «Montos en escala común» se ve que las compras importadas superan a las nacionales en los dos núcleos.</p>
+  </div>
+  <div data-vista-of='ar_vista' data-vista='destino' hidden>
+    <div class='vz-legend'><span>Intermedias al mismo núcleo: color del núcleo</span><span>Al otro núcleo: color del otro núcleo</span><span><i data-draw='sw' data-i='m'></i>Al resto de la economía</span><span><i data-draw='sw' data-i='2'></i>Exportaciones (claro: demanda final interna)</span></div>
+    <div class='vz-chart' style='min-height:180px' data-draw='ar-destino' data-source='mip_destino'></div>
+    <p class='vz-src'>Ventas totales = ventas intermedias nacionales + demanda final interna + exportaciones, a precios básicos.</p>
+  </div>
+  <div data-vista-of='ar_vista' data-vista='proveedores' hidden>
+    <div class='vz-ctrl'>
+      <label>Núcleo
+        <select class='dash-select' data-param='ar_nuc' aria-label='Núcleo'>
+          <option value='Automotriz'>Industria automotriz</option>
+          <option value='SEIT'>SEIT</option>
+        </select>
+      </label>
+    </div>
+    <div class='vz-chart' style='margin-top:10px' data-draw='ar-prov' data-source='mip_actividad'></div>
+    <p class='vz-src'>Miles de millones de pesos de 2018. Izquierda: compras intermedias importadas; derecha: nacionales, por actividad del proveedor. El comercio solo aparece del lado nacional porque los márgenes de comercio no se importan.</p>
+  </div>
+  <div data-vista-of='ar_vista' data-vista='ramas' hidden>
+    <div class='vz-legend'><span><i data-draw='sw' data-i='0'></i>Automotriz</span><span><i data-draw='sw' data-i='1'></i>SEIT</span><span>Rombo: total del núcleo, del resto de la economía y de la economía · tamaño: producción</span></div>
+    <div class='vz-chart' data-draw='ar-ramas' data-source='mip_ramas'></div>
+    <p class='vz-src'>Orientación exportadora = exportaciones / producción; intensidad importadora directa = insumos importados, sin los de la propia clase, / producción. Las ramas de servicios del SEIT quedan abajo a la izquierda: casi no exportan ni importan insumos. Este corte de 2018 es el puente con la balanza por rama de los capítulos 3 y 5.</p>
+  </div>
+  <p class='vz-src'>Millones de pesos de 2018 a precios básicos; todos los cálculos excluyen la diagonal (la transacción de cada clase consigo misma). Fuente: INEGI, Matriz de Insumo-Producto 2018, clase SCIAN, producto por producto (MIP_19 nacional y MIP_38 importada); cálculo en 09_calculo_maestro.py, 26_balanza_e_insumos_importados_mip.py y 38_capa_articulacion.py.</p>
+</section>
+
+<section id='cap-saldo' class='vz-card'>
+  <p class='vz-cap-n'>Capítulo 2</p>
+  <h2>Balanza comercial, orientación exportadora y contenido de la producción de los núcleos</h2>
+  <p class='vz-prose'>Las exportaciones de los dos núcleos pasaron de <b data-draw='num' data-source='comercio_nucleos' data-field='X_mmd' data-where='nucleo=Ambos&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> a <b data-draw='num' data-source='comercio_nucleos' data-field='X_mmd' data-where='nucleo=Ambos&amp;anio=2025' data-fmt='num1' class='dash-skeleton'></b> mil millones de dólares entre 2003 y 2025. La industria automotriz registra superávit en todo el periodo: <b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=Automotriz&amp;anio=2003' data-fmt='signed1' class='dash-skeleton'></b> en 2003, <b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=Automotriz&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> en 2024 y <b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=Automotriz&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></b> en 2025. El SEIT, con exportaciones de magnitud similar (<b data-draw='num' data-source='comercio_nucleos' data-field='X_mmd' data-where='nucleo=SEIT&amp;anio=2025' data-fmt='num1' class='dash-skeleton'></b> mil millones en 2025), estuvo cerca del equilibrio hasta 2009 y registra déficit en <b data-draw='num' data-source='resumen_seit' data-field='anios_deficit' data-where='grupo=SEIT' data-fmt='int' class='dash-skeleton'></b> de los <b data-draw='num' data-source='resumen_seit' data-field='anios' data-where='grupo=SEIT' data-fmt='int' class='dash-skeleton'></b> años desde 2010: <b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=SEIT&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> en 2024 y <b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=SEIT&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></b> en 2025, cuando crecen las exportaciones de computadoras.</p>
+  <p class='vz-prose'>Los dos núcleos producen sobre todo para el mercado externo: según la MIP 2018, exportan <b data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=Automotriz&amp;indicador=orient_mip&amp;anio=2018' data-fmt='num1' class='dash-skeleton'></b> % de su producción la industria automotriz y <b data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=SEIT&amp;indicador=orient_mip&amp;anio=2018' data-fmt='num1' class='dash-skeleton'></b> % el SEIT, frente a <b data-draw='num' data-source='referencias' data-field='valor' data-where='referencia=Economía total&amp;indicador=mip_orient&amp;anio=2018' data-fmt='num1' class='dash-skeleton'></b> % de la economía en su conjunto. Pero la mayor parte de lo que producen para exportar es contenido importado: en 2024, <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_ci_imp' data-where='nucleo=Automotriz&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % de la producción global automotriz y <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_ci_imp' data-where='nucleo=SEIT&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % de la del SEIT fueron insumos importados.</p>
+  <div class='vz-kpis'>
+    <div><p class='vz-panel-t'>Industria automotriz</p><div class='vz-kpi-g'><div class='vz-kpi'><p class='l'>Exportaciones 2025</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=Automotriz&amp;indicador=X_mmd&amp;anio=2025' data-fmt='num1' class='dash-skeleton'></span></p><p class='s'>mil millones de dólares</p></div><div class='vz-kpi'><p class='l'>Saldo comercial 2025</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=Automotriz&amp;indicador=saldo_mmd&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></span></p><p class='s'>mil millones de dólares</p></div><div class='vz-kpi'><p class='l'>Saldo normalizado 2025</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=Automotriz&amp;indicador=saldo_n&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></span></p><p class='s'>% del comercio del núcleo</p></div><div class='vz-kpi'><p class='l'>Orientación exportadora 2018</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=Automotriz&amp;indicador=orient_mip&amp;anio=2018' data-fmt='num1' class='dash-skeleton'></span></p><p class='s'>% de la producción (MIP)</p></div><div class='vz-kpi'><p class='l'>Contenido doméstico 2024</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=Automotriz&amp;indicador=pct_vaemg&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></span></p><p class='s'>% de la producción global (VAEMG)</p></div><div class='vz-kpi'><p class='l'>Personal ocupado 2023</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=Automotriz&amp;indicador=po&amp;anio=2023' data-fmt='entero' class='dash-skeleton'></span></p><p class='s'>personas (Censos)</p></div></div></div>
+    <div><p class='vz-panel-t'>SEIT</p><div class='vz-kpi-g'><div class='vz-kpi'><p class='l'>Exportaciones 2025</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=SEIT&amp;indicador=X_mmd&amp;anio=2025' data-fmt='num1' class='dash-skeleton'></span></p><p class='s'>mil millones de dólares</p></div><div class='vz-kpi'><p class='l'>Saldo comercial 2025</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=SEIT&amp;indicador=saldo_mmd&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></span></p><p class='s'>mil millones de dólares</p></div><div class='vz-kpi'><p class='l'>Saldo normalizado 2025</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=SEIT&amp;indicador=saldo_n&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></span></p><p class='s'>% del comercio del núcleo</p></div><div class='vz-kpi'><p class='l'>Orientación exportadora 2018</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=SEIT&amp;indicador=orient_mip&amp;anio=2018' data-fmt='num1' class='dash-skeleton'></span></p><p class='s'>% de la producción (MIP)</p></div><div class='vz-kpi'><p class='l'>Contenido doméstico 2024</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=SEIT&amp;indicador=pct_vaemg&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></span></p><p class='s'>% de la producción global (VAEMG)</p></div><div class='vz-kpi'><p class='l'>Personal ocupado 2023</p><p class='v'><span data-draw='num' data-source='desempeno_nucleos' data-field='valor' data-where='nucleo=SEIT&amp;indicador=po&amp;anio=2023' data-fmt='entero' class='dash-skeleton'></span></p><p class='s'>personas (Censos)</p></div></div></div>
+  </div>
+  <p class='vz-note'>Orientación exportadora: exportaciones entre producción (MIP 2018; en el SEIT incluye servicios). Contenido doméstico: VAEMG entre producción de la manufactura global. Personal ocupado: Censos Económicos 2024 (datos de 2023); en el SEIT incluye servicios.</p>
+  <div class='vz-tabs' role='tablist' aria-label='Vistas del capítulo 2'>
+    <button type='button' class='vz-tab' role='tab' data-param='cap1' data-value='balanza'>Balanza comercial</button>
+    <button type='button' class='vz-tab' role='tab' data-param='cap1' data-value='desempeno'>Desempeño industrial</button>
+    <button type='button' class='vz-tab' role='tab' data-param='cap1' data-value='composicion'>Composición del contenido</button>
+  </div>
+  <div data-vista-of='cap1' data-vista='balanza'>
+    <div class='vz-legend'><span><i data-draw='sw' data-i='0'></i>Exportaciones</span><span><i data-draw='sw' data-i='1'></i>Importaciones</span><span><i data-draw='sw' data-i='fg'></i>Saldo</span></div>
+    <div class='vz-two' data-draw='chart-flujos' data-source='comercio_nucleos'></div>
+    <p class='vz-src'>Miles de millones de dólares FOB corrientes; escala común en los dos paneles; la línea punteada marca 2018. Fuente: INEGI, Balanza Comercial de Mercancías de México 2003–2025, fracciones asignadas a ramas SCIAN con la tabla de correlación TIGIE–SCIAN 2025 (2023–2025: cifras ajustadas).</p>
+  </div>
+  <div data-vista-of='cap1' data-vista='desempeno' hidden>
+    <div class='vz-ctrl'>
+      <label>Indicador
+        <select class='dash-select' data-param='cap1_ind' aria-label='Indicador de desempeño'>
+          <option value='saldo_n'>Saldo normalizado (% del comercio)</option>
+          <option value='X_mmd'>Exportaciones (mil millones de dólares)</option>
+          <option value='pct_vaemg'>Contenido doméstico, VAEMG/PMG (%)</option>
+          <option value='pct_ci_nac'>Insumos nacionales/PMG (%)</option>
+          <option value='vab'>Valor agregado bruto de la manufactura global (millones de pesos)</option>
+          <option value='vaemg'>VAEMG (millones de pesos)</option>
+          <option value='po'>Personal ocupado (Censos)</option>
+          <option value='vacb'>Valor agregado censal bruto (millones de pesos)</option>
+        </select>
+      </label>
+    </div>
+    <div class='vz-legend' style='margin-top:10px'><span><i data-draw='sw' data-i='0'></i>Automotriz</span><span><i data-draw='sw' data-i='1'></i>SEIT</span></div>
+    <div class='vz-chart' data-draw='chart-desemp' data-source='desempeno_nucleos'></div>
+    <p class='vz-src' data-draw='desemp-nota'></p>
+  </div>
+  <div data-vista-of='cap1' data-vista='composicion' hidden>
+    <div class='vz-ctrl'>
+      <label>Año
+        <select class='dash-select' data-param='cap1_anio' aria-label='Año'><option>2003</option><option>2004</option><option>2005</option><option>2006</option><option>2007</option><option>2008</option><option>2009</option><option>2010</option><option>2011</option><option>2012</option><option>2013</option><option>2014</option><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option></select>
+      </label>
+    </div>
+    <div class='vz-legend' style='margin-top:10px'><span><i data-draw='sw' data-i='1'></i>Insumos importados</span><span><i data-draw='sw' data-i='2'></i>Insumos nacionales</span><span><i data-draw='sw' data-i='0'></i>Valor agregado bruto</span><span>Cifra a la derecha: contenido doméstico (VAEMG)</span></div>
+    <div class='vz-chart' style='min-height:180px' data-draw='chart-comp1' data-source='vaemg_largo'></div>
+    <p class='vz-src'>Porcentaje de la producción de la manufactura global. La barra «Manufactura global (total)» es el conjunto de las empresas exportadoras integradas a cadenas globales. Fuente: INEGI, VAEMG año base 2018, tabulado VAEMG_4. El capítulo 4 sigue esta composición en el tiempo.</p>
+  </div>
+</section>
+
+<section id='cap-ramas' class='vz-card'>
+  <p class='vz-cap-n'>Capítulo 3</p>
+  <h2>Saldo comercial por rama, 2003–2025</h2>
+  <p class='vz-prose'>El saldo de cada núcleo se concentra en pocas ramas. En la industria automotriz, automóviles y camiones aporta <b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3361&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> mil millones de dólares en 2024 y partes para vehículos <b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3363&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b>; motores y turbinas es deficitaria en todo el periodo. En el SEIT, componentes electrónicos pasa de <b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3344&amp;anio=2003' data-fmt='signed1' class='dash-skeleton'></b> en 2003 a <b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3344&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> en 2024 y <b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3344&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></b> en 2025, mientras computadoras (<b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3341&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></b> en 2025) y audio y video mantienen superávit. Elige la medida, una o dos series y el periodo; el mapa de calor y el ranking muestran todas las ramas a la vez.</p>
+  <div class='vz-ctrl'>
+    <label>Medida
+      <select class='dash-select' data-param='c2_med' aria-label='Medida'>
+        <option value='saldo_mmd'>Saldo comercial (mil millones de dólares)</option>
+        <option value='X_mmd'>Exportaciones (mil millones de dólares)</option>
+        <option value='M_mmd'>Importaciones (mil millones de dólares)</option>
+        <option value='saldo_n'>Saldo normalizado (% del comercio)</option>
+      </select>
+    </label>
+    <label>Serie A
+      <select class='dash-select' data-draw='sel-c2-a' aria-label='Serie A' data-source='c2_base'></select>
+    </label>
+    <label>Serie B (para comparar)
+      <select class='dash-select' data-draw='sel-c2-b' aria-label='Serie B' data-source='c2_base'></select>
+    </label>
+    <button type='button' class='vz-tab' data-c2-swap>Intercambiar A y B</button>
+  </div>
+  <div class='vz-ctrl' style='margin-top:10px'>
+    <label>Desde
+      <select class='dash-select' data-param='c2_ini' aria-label='Año inicial'><option>2003</option><option>2004</option><option>2005</option><option>2006</option><option>2007</option><option>2008</option><option>2009</option><option>2010</option><option>2011</option><option>2012</option><option>2013</option><option>2014</option><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option></select>
+    </label>
+    <label>Hasta
+      <select class='dash-select' data-param='c2_fin' aria-label='Año final'><option>2003</option><option>2004</option><option>2005</option><option>2006</option><option>2007</option><option>2008</option><option>2009</option><option>2010</option><option>2011</option><option>2012</option><option>2013</option><option>2014</option><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option></select>
+    </label>
+    <label>Escala
+      <select class='dash-select' data-param='c2_esc' aria-label='Escala'>
+        <option value='valor'>Valores</option>
+        <option value='indice'>Índice (año inicial = 100)</option>
+      </select>
+    </label>
+    <div class='vz-c2-rangos' role='group' aria-label='Periodos rápidos'>
+      <button type='button' class='vz-tab' data-c2-rango='2003-2025'>2003–2025</button>
+      <button type='button' class='vz-tab' data-c2-rango='2003-2018'>2003–2018</button>
+      <button type='button' class='vz-tab' data-c2-rango='2018-2025'>2018–2025</button>
+      <button type='button' class='vz-tab' data-c2-rango='2010-2025'>Desde 2010</button>
+      <button type='button' class='vz-tab' data-c2-rango='2020-2025'>2020–2025</button>
+    </div>
+  </div>
+  <p class='vz-note' id='c2-nota-indice' hidden>El índice solo se calcula para exportaciones e importaciones: un saldo puede cambiar de signo y no admite base 100. La gráfica muestra valores.</p>
+  <div class='vz-tabs' role='tablist' aria-label='Vistas del capítulo 3'>
+    <button type='button' class='vz-tab' role='tab' data-param='cap2' data-value='series'>Comparar series</button>
+    <button type='button' class='vz-tab' role='tab' data-param='cap2' data-value='calor'>Mapa de calor rama × año</button>
+    <button type='button' class='vz-tab' role='tab' data-param='cap2' data-value='ranking'>Ranking del periodo</button>
+    <button type='button' class='vz-tab' role='tab' data-param='cap2' data-value='multiples'>Pequeños múltiplos</button>
+  </div>
+  <div data-vista-of='cap2' data-vista='series'>
+    <div class='vz-c2-kpis' data-draw='c2-kpis' data-source='c2_resumen'></div>
+    <div class='vz-chart' style='min-height:350px' data-draw='c2-series' data-source='c2_base'></div>
+    <p class='vz-fmeta' style='margin:10px 0 4px'>Periodo: arrastra sobre la serie completa para elegir de tal año a tal año; un clic fuera de la selección vuelve a 2003–2025.</p>
+    <div class='vz-chart' style='min-height:64px' data-draw='c2-brush' data-source='c2_base'></div>
+    <p class='vz-src'>La franja sombreada es la diferencia entre las dos series; la línea punteada marca 2018. Crecimiento medio anual: tasa compuesta entre el primer y el último año del periodo, solo para exportaciones e importaciones.</p>
+  </div>
+  <div data-vista-of='cap2' data-vista='calor' hidden>
+    <div class='vz-ctrl'>
+      <label>Intensidad del color
+        <select class='dash-select' data-param='c2_hm' aria-label='Escala del color'>
+          <option value='comun'>Escala común (compara magnitudes entre ramas)</option>
+          <option value='fila'>Escala por fila (muestra la trayectoria de cada rama)</option>
+        </select>
+      </label>
+    </div>
+    <p class='vz-note'>En saldo, un tono para el superávit y otro para el déficit; en exportaciones e importaciones, un solo tono. La intensidad crece con la raíz cuadrada del valor absoluto; los totales de núcleo tienen su propia escala. Clic en una fila: serie A; Mayús+clic: serie B.</p>
+    <div class='vz-chart' data-draw='c2-calor' data-source='c2_base'></div>
+  </div>
+  <div data-vista-of='cap2' data-vista='ranking' hidden>
+    <div class='vz-legend'><span><i data-draw='sw' data-i='0'></i>Automotriz</span><span><i data-draw='sw' data-i='1'></i>SEIT</span><span>Círculo vacío: año inicial · lleno: año final</span></div>
+    <div class='vz-chart' data-draw='c2-rank' data-source='c2_base'></div>
+  </div>
+  <div data-vista-of='cap2' data-vista='multiples' hidden>
+    <div data-draw='sm-ramas' data-source='saldo_ramas'></div>
+  </div>
+  <p class='vz-src'>Miles de millones de dólares FOB corrientes, salvo el saldo normalizado. Los totales de núcleo excluyen la rama 3352, que solo pertenece al perímetro ICIO. Fuente: INEGI, Balanza Comercial de Mercancías de México 2003–2025, por rama SCIAN (2023–2025: cifras ajustadas).</p>
+</section>
+
+<section id='cap-contenido' class='vz-card'>
+  <p class='vz-cap-n'>Capítulo 4</p>
+  <h2>Contenido importado y doméstico de la producción exportadora, 2003–2024</h2>
+  <p class='vz-prose'>La producción de las empresas integradas a cadenas globales se divide en insumos importados, insumos nacionales y valor agregado bruto; el contenido doméstico (VAEMG) es la suma de los dos últimos. En la industria automotriz el VAEMG pasa de <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=Automotriz&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> % en 2003 a <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=Automotriz&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % en 2024; en el SEIT, de <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=SEIT&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> % a <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=SEIT&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> %. Los insumos nacionales son la parte menor en ambos: <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_ci_nac' data-where='nucleo=Automotriz&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % en la automotriz y <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_ci_nac' data-where='nucleo=SEIT&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % en el SEIT en 2024.</p>
+  <p class='vz-prose'>El cambio reciente del SEIT: entre 2018 y 2024 sus insumos nacionales pasaron de <b data-draw='num' data-source='tendencias_vaemg' data-field='v_ini' data-where='serie=SEIT&amp;comp=ci_nac&amp;medida=pct&amp;periodo=p2' data-fmt='num1' class='dash-skeleton'></b> % a <b data-draw='num' data-source='tendencias_vaemg' data-field='v_fin' data-where='serie=SEIT&amp;comp=ci_nac&amp;medida=pct&amp;periodo=p2' data-fmt='num1' class='dash-skeleton'></b> % de la producción global, con una tendencia de <b data-draw='num' data-source='tendencias_vaemg' data-field='pendiente' data-where='serie=SEIT&amp;comp=ci_nac&amp;medida=pct&amp;periodo=p2' data-fmt='signed2' class='dash-skeleton'></b> puntos por año, frente a <b data-draw='num' data-source='tendencias_vaemg' data-field='pendiente' data-where='serie=SEIT&amp;comp=ci_nac&amp;medida=pct&amp;periodo=p1' data-fmt='signed2' class='dash-skeleton'></b> en 2003–2018; en pesos corrientes crecieron <b data-draw='num' data-source='tendencias_vaemg' data-field='cambio_pct' data-where='serie=SEIT&amp;comp=ci_nac&amp;medida=monto&amp;periodo=p2' data-fmt='num1' class='dash-skeleton'></b> %. El mayor salto del contenido doméstico viene del valor agregado bruto, que pasó de <b data-draw='num' data-source='tendencias_vaemg' data-field='v_ini' data-where='serie=SEIT&amp;comp=vab&amp;medida=pct&amp;periodo=p2' data-fmt='num1' class='dash-skeleton'></b> % a <b data-draw='num' data-source='tendencias_vaemg' data-field='v_fin' data-where='serie=SEIT&amp;comp=vab&amp;medida=pct&amp;periodo=p2' data-fmt='num1' class='dash-skeleton'></b> %.</p>
+  <div class='vz-tabs' role='tablist' aria-label='Vistas del capítulo 4'>
+    <button type='button' class='vz-tab' role='tab' data-param='cap3' data-value='composicion'>Composición por año</button>
+    <button type='button' class='vz-tab' role='tab' data-param='cap3' data-value='tendencias'>Tendencias</button>
+  </div>
+  <div data-vista-of='cap3' data-vista='composicion'>
+    <div class='vz-legend'><span><i data-draw='sw' data-i='1'></i>Insumos importados</span><span><i data-draw='sw' data-i='2'></i>Insumos nacionales</span><span><i data-draw='sw' data-i='0'></i>Valor agregado bruto</span><span>Cifra sobre la barra: VAEMG</span></div>
+    <div class='vz-two' data-draw='chart-vaemg' data-source='vaemg_nucleos'></div>
+  </div>
+  <div data-vista-of='cap3' data-vista='tendencias' hidden>
+    <div class='vz-ctrl'>
+      <label>Componente
+        <select class='dash-select' data-param='c3_comp' aria-label='Componente'>
+          <option value='ci_nac'>Insumos nacionales</option>
+          <option value='ci_imp'>Insumos importados</option>
+          <option value='vab'>Valor agregado bruto</option>
+          <option value='vaemg'>VAEMG (contenido doméstico)</option>
+        </select>
+      </label>
+      <label>Medida
+        <select class='dash-select' data-param='c3_med' aria-label='Medida'>
+          <option value='pct'>% de la producción global</option>
+          <option value='monto'>Millones de pesos corrientes</option>
+        </select>
+      </label>
+      <label>Nivel
+        <select class='dash-select' data-param='c3_nivel' aria-label='Nivel'>
+          <option value='nucleo'>Núcleos</option>
+          <option value='rama'>Rama frente a su núcleo</option>
+        </select>
+      </label>
+      <label data-show-if='c3_nivel=rama' hidden>Rama
+        <select class='dash-select' data-draw='sel-c3-rama' aria-label='Rama' data-source='ramas'></select>
+      </label>
+    </div>
+    <p class='vz-sub' style='margin-top:10px' data-draw='tend-titulo'></p>
+    <div class='vz-chart' data-draw='chart-tend' data-source='vaemg_largo tendencias_vaemg'></div>
+  </div>
+  <p class='vz-src'>Porcentaje de la producción de la manufactura global (PMG). Se refiere a la producción de las empresas exportadoras integradas a cadenas globales, no a cada dólar exportado. Entre 2016 y 2018 hay un cambio de año base en los insumos nacionales automotrices. Tendencias: recta de mínimos cuadrados en cada periodo. Fuente: INEGI, Valor Agregado de Exportación de la Manufactura Global, año base 2018, tabulado VAEMG_4, valores corrientes.</p>
+</section>
+
+<section id='cap-dependencia' class='vz-card'>
+  <p class='vz-cap-n'>Capítulo 5</p>
+  <h2>Saldo comercial y dependencia de insumos importados por rama</h2>
+  <p class='vz-prose'>Cada rama se ubica por su saldo comercial normalizado y por la parte de su producción global que son insumos importados. Las dos variables casi no se relacionan: la correlación entre ramas y años de 2003 a 2024 es <b data-draw='num' data-source='correlacion' data-field='r' data-where='grupo=Todas' data-fmt='r2' class='dash-skeleton'></b>. Carrocerías elevó su saldo normalizado de <b data-draw='num' data-source='dependencia' data-field='saldo_n' data-where='rama=3362&amp;anio=2003' data-fmt='signed1' class='dash-skeleton'></b> a <b data-draw='num' data-source='dependencia' data-field='saldo_n' data-where='rama=3362&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> mientras sus insumos importados pasaban de <b data-draw='num' data-source='dependencia' data-field='pct_ci_imp' data-where='rama=3362&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> % a <b data-draw='num' data-source='dependencia' data-field='pct_ci_imp' data-where='rama=3362&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> %. Componentes electrónicos combina el mayor déficit con una de las mayores dependencias.</p>
+  <p class='vz-prose'>Cómo leer la gráfica: cada burbuja es una rama, ubicada por su saldo normalizado (eje vertical) y por la parte de su producción global que son insumos importados (eje horizontal); su tamaño indica las exportaciones. La línea horizontal separa superávit y déficit; la vertical, punteada, marca la dependencia de la manufactura global en su conjunto. Así quedan cuatro cuadrantes. Con «Comparar con», el año elegido aparece en transparencia y una flecha muestra el recorrido de cada rama.</p>
+  <div class='vz-ctrl'>
+    <label>Núcleo
+      <select class='dash-select' data-param='dep_nuc' aria-label='Núcleo'>
+        <option value='Ambos'>Ambos núcleos</option>
+        <option value='Automotriz'>Automotriz</option>
+        <option value='SEIT'>SEIT</option>
+      </select>
+    </label>
+    <label>Año principal
+      <select class='dash-select' data-param='anio_dep' aria-label='Año principal'><option>2003</option><option>2004</option><option>2005</option><option>2006</option><option>2007</option><option>2008</option><option>2009</option><option>2010</option><option>2011</option><option>2012</option><option>2013</option><option>2014</option><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option></select>
+    </label>
+    <label>Comparar con (transparencia)
+      <select class='dash-select' data-param='dep_cmp' aria-label='Año de comparación'>
+        <option value='0'>Sin comparación</option><option>2003</option><option>2004</option><option>2005</option><option>2006</option><option>2007</option><option>2008</option><option>2009</option><option>2010</option><option>2011</option><option>2012</option><option>2013</option><option>2014</option><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option>
+      </select>
+    </label>
+  </div>
+  <div class='vz-legend' style='margin-top:10px'><span><i data-draw='sw' data-i='0'></i>Automotriz</span><span><i data-draw='sw' data-i='1'></i>SEIT</span><span>Burbuja llena: año principal · translúcida y punteada: año de comparación · flecha: recorrido</span></div>
+  <div class='vz-chart' data-draw='chart-dep' data-source='dependencia referencias'></div>
+  <div class='vz-cuad'>
+    <div><b data-draw='num' data-source='cuadrantes' data-field='n' data-where='cuadrante=sup_baja' data-fmt='int' class='dash-skeleton'></b>Superávit con más contenido nacional<br><span data-draw='num' data-source='cuadrantes' data-field='ramas' data-where='cuadrante=sup_baja' data-fmt='texto'></span></div>
+    <div><b data-draw='num' data-source='cuadrantes' data-field='n' data-where='cuadrante=sup_alta' data-fmt='int' class='dash-skeleton'></b>Superávit con alta dependencia<br><span data-draw='num' data-source='cuadrantes' data-field='ramas' data-where='cuadrante=sup_alta' data-fmt='texto'></span></div>
+    <div><b data-draw='num' data-source='cuadrantes' data-field='n' data-where='cuadrante=def_baja' data-fmt='int' class='dash-skeleton'></b>Déficit con más contenido nacional<br><span data-draw='num' data-source='cuadrantes' data-field='ramas' data-where='cuadrante=def_baja' data-fmt='texto'></span></div>
+    <div><b data-draw='num' data-source='cuadrantes' data-field='n' data-where='cuadrante=def_alta' data-fmt='int' class='dash-skeleton'></b>Déficit con alta dependencia<br><span data-draw='num' data-source='cuadrantes' data-field='ramas' data-where='cuadrante=def_alta' data-fmt='texto'></span></div>
+  </div>
+  <p class='vz-src'>Número de ramas en cada cuadrante en el año principal; la frontera vertical es la dependencia de la manufactura global en ese año. Saldo normalizado = 100 · (X − M)/(X + M). Insumos importados = consumo intermedio importado / producción de la manufactura global. Fuentes: INEGI, Balanza Comercial de Mercancías por rama y VAEMG año base 2018 (tabulado VAEMG_4).</p>
+</section>
+
+<section id='cap-socios' class='vz-card'>
+  <p class='vz-cap-n'>Capítulo 6</p>
+  <h2>Saldo con cada socio en mercancías y en valor agregado</h2>
+  <p class='vz-prose'>En 2022 el SEIT registra con Estados Unidos un saldo de <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=Estados Unidos&amp;medida=Bruto' data-fmt='signed1' class='dash-skeleton'></b> mil millones de dólares en mercancías; medido en valor agregado en bienes intermedios, el saldo es de <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=Estados Unidos&amp;medida=Valor agregado' data-fmt='signed1' class='dash-skeleton'></b>. Con China el saldo es de <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=China&amp;medida=Bruto' data-fmt='signed1' class='dash-skeleton'></b> en mercancías y de <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=China&amp;medida=Valor agregado' data-fmt='signed1' class='dash-skeleton'></b> en valor agregado. Las dos medidas se comparan en signo e intensidad, no en monto.</p>
+  <div class='vz-ctrl'>
+    <label>Tipo de análisis
+      <select class='dash-select' id='sel-soc-modo' aria-label='Tipo de análisis'>
+        <option value='nucleo'>Por núcleo</option>
+        <option value='rama'>Por rama</option>
+      </select>
+    </label>
+    <label>Núcleo
+      <select class='dash-select' id='sel-nuc-soc' aria-label='Núcleo'>
+        <option value='SEIT'>SEIT</option>
+        <option value='Automotriz'>Automotriz</option>
+      </select>
+    </label>
+    <label id='lbl-rama-soc' hidden>Rama
+      <select class='dash-select' data-draw='sel-rama-soc' aria-label='Rama' data-source='ramas'></select>
+    </label>
+    <label>Año
+      <select class='dash-select' id='sel-anio-soc' aria-label='Año'>
+        <option>2003</option><option>2004</option><option>2005</option><option>2006</option><option>2007</option><option>2008</option><option>2009</option><option>2010</option><option>2011</option><option>2012</option><option>2013</option><option>2014</option><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option>
+      </select>
+    </label>
+  </div>
+  <div class='vz-legend' style='margin-top:10px'><span><i data-draw='sw' data-i='0'></i>Saldo bruto (mercancías)</span><span id='leg-va'><i data-draw='sw' data-i='1'></i>Saldo en valor agregado en intermedios</span></div>
+  <div class='vz-chart' data-draw='chart-cadenas' data-source='cadenas socios_grupos'></div>
+  <p class='vz-note' data-draw='soc-nota'></p>
+  <p class='vz-src'>Miles de millones de dólares. Perímetro ICIO de cada núcleo: automotriz sin 3336; SEIT con 3352. El valor agregado solo cubre bienes intermedios entre seis sectores, por eso su monto siempre es menor. Fuente: base «cadenas S+C» (descomposición del valor agregado de la matriz ICIO), 1995–2022.</p>
+</section>
+
+<section id='cap-conclusiones' class='vz-card'>
+  <p class='vz-cap-n'>Capítulo 7</p>
+  <h2>Conclusiones</h2>
+  <div class='vz-concl'>
+    <div class='r'><h3>Articulación 2018</h3><p>Los núcleos se abastecen sobre todo del exterior (compras nacionales: <b data-draw='num' data-source='articulacion' data-field='abast_nac_pct' data-where='nucleo=Automotriz' data-fmt='num1' class='dash-skeleton'></b> % de las compras intermedias de la automotriz y <b data-draw='num' data-source='articulacion' data-field='abast_nac_pct' data-where='nucleo=SEIT' data-fmt='num1' class='dash-skeleton'></b> % de las del SEIT), casi no se compran entre sí y venden al exterior <b data-draw='num' data-source='articulacion' data-field='orient_pct' data-where='nucleo=Automotriz' data-fmt='num1' class='dash-skeleton'></b> % y <b data-draw='num' data-source='articulacion' data-field='orient_pct' data-where='nucleo=SEIT' data-fmt='num1' class='dash-skeleton'></b> % de lo que producen.</p></div>
+    <div class='r'><h3>Industria automotriz</h3><p>El superávit pasó de <b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=Automotriz&amp;anio=2003' data-fmt='signed1' class='dash-skeleton'></b> mil millones de dólares en 2003 a <b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=Automotriz&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> en 2024. Lo generan automóviles y camiones (<b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3361&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b>) y autopartes (<b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3363&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b>).</p></div>
+    <div class='r'><h3>SEIT</h3><p>Pasó del equilibrio (<b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=SEIT&amp;anio=2003' data-fmt='signed1' class='dash-skeleton'></b> en 2003) al déficit en cada año desde 2010 (<b data-draw='num' data-source='comercio_nucleos' data-field='saldo_mmd' data-where='nucleo=SEIT&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> en 2024), concentrado en componentes electrónicos: <b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3344&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> en 2024 y <b data-draw='num' data-source='saldo_ramas' data-field='saldo_mmd' data-where='rama=3344&amp;anio=2025' data-fmt='signed1' class='dash-skeleton'></b> en 2025.</p></div>
+    <div class='r'><h3>Contenido doméstico</h3><p>Sin cambio de fondo: <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=Automotriz&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> % → <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=Automotriz&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % de la producción global automotriz y <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=SEIT&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> % → <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_vaemg' data-where='nucleo=SEIT&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % en el SEIT. Los insumos nacionales bajan de <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_ci_nac' data-where='nucleo=Automotriz&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> % a <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_ci_nac' data-where='nucleo=Automotriz&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % en la automotriz y quedan en <b data-draw='num' data-source='vaemg_nucleos' data-field='pct_ci_nac' data-where='nucleo=SEIT&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> % en el SEIT.</p></div>
+    <div class='r'><h3>Saldo y dependencia</h3><p>No se relacionan (correlación <b data-draw='num' data-source='correlacion' data-field='r' data-where='grupo=Todas' data-fmt='r2' class='dash-skeleton'></b>). Carrocerías subió su saldo normalizado de <b data-draw='num' data-source='dependencia' data-field='saldo_n' data-where='rama=3362&amp;anio=2003' data-fmt='signed1' class='dash-skeleton'></b> a <b data-draw='num' data-source='dependencia' data-field='saldo_n' data-where='rama=3362&amp;anio=2024' data-fmt='signed1' class='dash-skeleton'></b> mientras sus insumos importados pasaban de <b data-draw='num' data-source='dependencia' data-field='pct_ci_imp' data-where='rama=3362&amp;anio=2003' data-fmt='num1' class='dash-skeleton'></b> % a <b data-draw='num' data-source='dependencia' data-field='pct_ci_imp' data-where='rama=3362&amp;anio=2024' data-fmt='num1' class='dash-skeleton'></b> %.</p></div>
+    <div class='r'><h3>Socios del SEIT</h3><p>El saldo con Estados Unidos de <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=Estados Unidos&amp;medida=Bruto' data-fmt='signed1' class='dash-skeleton'></b> mil millones en mercancías es de <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=Estados Unidos&amp;medida=Valor agregado' data-fmt='signed1' class='dash-skeleton'></b> en valor agregado en intermedios (2022); con China, <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=China&amp;medida=Bruto' data-fmt='signed1' class='dash-skeleton'></b> y <b data-draw='num' data-source='cadenas' data-field='saldo' data-where='nucleo=SEIT&amp;anio=2022&amp;socio=China&amp;medida=Valor agregado' data-fmt='signed1' class='dash-skeleton'></b>.</p></div>
+  </div>
+  <p class='vz-synth'>La balanza comercial de los núcleos se transformó en escala y en signo, pero no en contenido doméstico: el vínculo con proveedores nacionales es la variable que no ha crecido.</p>
+  <p class='vz-src'>Fuentes: INEGI, Matriz de Insumo-Producto 2018; Balanza Comercial de Mercancías 2003–2025; VAEMG año base 2018; base «cadenas S+C».</p>
+</section>
+
+<section id='explorar' class='vz-card'>
+  <p class='vz-cap-n'>Para profundizar</p>
+  <h2>Explorar por rama</h2>
+  <p class='vz-explora-intro'>2018 es el único año en que coinciden la MIP, la balanza, el VAEMG, la base «cadenas S+C» y los Censos: sirve como corte amplio de cada rama. La trayectoria y los socios ubican ese corte en el periodo 2003–2025.</p>
+  <div class='vz-ctrl' style='margin-top:14px'>
+    <label>Núcleo
+      <select class='dash-select' id='sel-nucleo' aria-label='Núcleo'>
+        <option value='Automotriz'>Automotriz</option>
+        <option value='SEIT'>SEIT</option>
+      </select>
+    </label>
+    <label>Rama
+      <select class='dash-select' data-draw='sel-rama' aria-label='Rama' data-source='ramas'></select>
+    </label>
+  </div>
+  <p class='vz-note'>Las ramas de servicios del SEIT solo existen en la MIP 2018 y en los Censos; la balanza comercial cubre mercancías. Los Censos usan SCIAN 2023, por eso algunos códigos de servicios cambian respecto de la MIP (SCIAN 2013).</p>
+
+  <h2 id='ficha-2018' style='margin-top:22px'>Ficha 2018 de la rama</h2>
+  <p class='vz-sub'>Cada valor muestra su tipo de dato, su tipo de expresión y su etapa de cálculo; «Cálculo» muestra la fórmula, el script y la regla de comparación.</p>
+  <div data-draw='ficha-cab'></div>
+  <div class='vz-grid' data-draw='ficha' data-source='valores indicadores'></div>
+
+  <h2 id='trayectoria' style='margin-top:22px'>Trayectoria de la rama, 2003–2025</h2>
+  <div class='vz-ctrl'>
+    <label>Indicador
+      <select class='dash-select' data-draw='sel-ind' aria-label='Indicador' data-source='indicadores'></select>
+    </label>
+  </div>
+  <p class='vz-sub' data-draw='tray-titulo'></p>
+  <div class='vz-chart' data-draw='chart-tray' data-source='valores'></div>
+  <div class='vz-note' data-draw='tray-ficha' data-source='indicadores'></div>
+
+  <h2 id='socios' style='margin-top:22px'>Socios comerciales de la rama</h2>
+  <div class='vz-ctrl'>
+    <label>Año
+      <select class='dash-select' id='sel-anio' aria-label='Año'>
+        <option>2003</option><option>2004</option><option>2005</option><option>2006</option><option>2007</option><option>2008</option><option>2009</option><option>2010</option><option>2011</option><option>2012</option><option>2013</option><option>2014</option><option>2015</option><option>2016</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option>
+      </select>
+    </label>
+  </div>
+  <p class='vz-sub'>Millones de dólares FOB corrientes · ocho principales países y el resto</p>
+  <div class='vz-two' data-draw='chart-socios' data-source='socios'></div>
+  <p class='vz-src' data-draw='socios-nota'></p>
+
+  <h2 id='nucleo-2018' style='margin-top:22px'>El núcleo en la MIP 2018</h2>
+  <p class='vz-sub' data-draw='nucleo-titulo'></p>
+  <p class='vz-fmeta'>Compras y ventas intermedias por bloque de contraparte, sin diagonal · millones de pesos de 2018 a precios básicos</p>
+  <div class='vz-legend' data-draw='bloques-leyenda'></div>
+  <div class='vz-chart' style='min-height:190px' data-draw='chart-bloques' data-source='mip_bloques'></div>
+  <p class='vz-src'>Fuente: INEGI, Matriz de Insumo-Producto 2018 (MIP_19 nacional y MIP_38 importada).</p>
+</section>
+
+<details class='vz-foot' id='diccionario'>
+  <summary>Diccionario de indicadores</summary>
+  <p class='vz-note'>Tipo de dato: observado (publicado por INEGI), armonizado (llevado a la rama con una regla explícita), calculado (fórmula sobre datos observados o armonizados) o inferido (equivalencia entre clasificaciones). Etapa: insumo, intermedio o indicador final. Las cifras de los capítulos se calculan en la página a partir de estos indicadores; su fórmula se ve en el panel de fuentes.</p>
+  <div class='vz-tw'>
+    <table data-source='indicadores' data-row-key='id'>
+      <thead><tr><th data-field='id'>Clave</th><th data-field='nombre'>Indicador</th><th data-field='fuente'>Fuente</th><th data-field='unidad'>Unidad</th><th data-field='tipo_dato'>Tipo de dato</th><th data-field='expresion'>Expresión</th><th data-field='etapa'>Etapa</th><th data-field='formula'>Fórmula</th><th data-field='anios'>Años</th><th data-field='script'>Script</th><th data-field='regla'>Regla de comparación</th></tr></thead>
+      <tbody data-draw='tabla-dic'></tbody>
+    </table>
+  </div>
+</details>
+
+<details class='vz-foot' id='fuentes'>
+  <summary>Fuentes y huellas</summary>
+  <div class='vz-tw'>
+    <table data-source='fuentes' data-row-key='fuente'>
+      <thead><tr><th data-field='fuente'>Fuente</th><th data-field='archivo'>Archivo original</th><th data-field='sha256'>Huella sha256</th><th data-field='anios'>Años</th><th data-field='unidad'>Unidad</th><th data-field='pasos'>Pasos del proyecto</th></tr></thead>
+      <tbody data-draw='tabla-fuentes'></tbody>
+    </table>
+  </div>
+  <p class='vz-note'>Los cocientes se comparan entre fuentes; los montos en dólares de la balanza y en pesos de la MIP, el VAEMG y los Censos nunca se suman ni se restan entre sí. Ninguna serie se interpola: cada fuente aparece solo en los años que cubre.</p>
+</details>
+</div>
+<script src='vz-base.js'></script>
+<script src='vz-historia.js'></script>
+<script src='vz-cap34.js'></script>
+<script src='vz-cap2.js'></script>
+<script src='vz-cap0.js'></script>
+<script src='vz-explorar.js'></script>
+
+<!-- ===== Fin del contenido original ===== -->
+</div>
+</body>
+</html>

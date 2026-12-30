@@ -1,4 +1,5 @@
-"""v0.4.0: monografia en PDF de una hoja (cuestionario cerrado -> captura del visor -> PDF con fuentes APA 7)."""
+"""v0.4.0: monografia en PDF de una hoja (cuestionario cerrado -> captura del visor -> PDF con fuentes APA 7).
+v0.4.1: el boton «Monografia» (sobre el minimapa) genera directo con la vista actual; el cuestionario solo si falta la ubicacion."""
 import base64
 import io
 import json
@@ -67,6 +68,12 @@ def _pdf(tmp_path, descarga):
     return destino, info, texto
 
 
+def _abrir_cuestionario(page):
+    """Abre el cuestionario completo, desde la pregunta de escala (el boton «Monografia» del mapa genera directo; ver los tests del boton)."""
+    page.evaluate("AppMonografia.abrir()")
+    page.wait_for_selector("#mono-opciones")
+
+
 def _responder(page, texto):
     """Elige la opcion cuyo texto contiene `texto` y pulsa Siguiente."""
     page.locator(".mono-opcion", has_text=texto).first.click()
@@ -95,7 +102,7 @@ def _esperar_pregunta(page, inicio):
 def test_cuestionario_nacional_genera_un_pdf_de_una_hoja_carta(nueva_pagina, base_url, tmp_path):
     page, errores = nueva_pagina(1440, 900, reales=REALES)
     iniciar_visor(page, base_url)
-    page.click("#nav-monografia")
+    _abrir_cuestionario(page)
     page.wait_for_selector("#mono-opciones")
     assert _pregunta(page) == "¿De qué escala quieres la monografía?"
     assert page.evaluate("document.getElementById('mono-siguiente').disabled") is True      # cuestionario cerrado: hay que elegir
@@ -131,7 +138,7 @@ def test_cuestionario_nacional_genera_un_pdf_de_una_hoja_carta(nueva_pagina, bas
 def test_el_cuestionario_se_puede_retroceder_y_cancelar(nueva_pagina, base_url):
     page, errores = nueva_pagina(1280, 800, reales=REALES)
     iniciar_visor(page, base_url)
-    page.click("#nav-monografia")
+    _abrir_cuestionario(page)
     _responder(page, "Nacional")
     _esperar_pregunta(page, "¿Qué ubicación")
     page.click("#mono-atras")
@@ -139,7 +146,7 @@ def test_el_cuestionario_se_puede_retroceder_y_cancelar(nueva_pagina, base_url):
     assert page.evaluate("document.querySelector('.mono-opcion input:checked') !== null"), "debe recordar la respuesta anterior"
     page.click("#mono-cancelar")
     assert page.evaluate("document.querySelector('.mono-modal').hidden") is True
-    page.click("#nav-monografia")
+    _abrir_cuestionario(page)
     page.keyboard.press("Escape")
     assert page.evaluate("document.querySelector('.mono-modal').hidden") is True
     assert _sin_ruido(errores) == [], errores
@@ -170,7 +177,7 @@ def test_estatal_y_metropolitana_generan_su_pdf_con_las_fuentes_de_su_escala(nue
     page, errores = nueva_pagina(1440, 900, reales=REALES)
     iniciar_visor(page, base_url)
     # Estatal
-    page.click("#nav-monografia")
+    _abrir_cuestionario(page)
     _responder(page, "Estatal")
     _esperar_pregunta(page, "¿Qué ubicación")
     _responder(page, "NUEVO LEÓN")
@@ -185,7 +192,7 @@ def test_estatal_y_metropolitana_generan_su_pdf_con_las_fuentes_de_su_escala(nue
     assert "ESTATAL" in texto and "Directorio estadístico nacional de unidades económicas (DENUE)" in texto
     # Zona metropolitana
     page.wait_for_timeout(500)
-    page.click("#nav-monografia")
+    _abrir_cuestionario(page)
     _responder(page, "Zona metropolitana")
     _esperar_pregunta(page, "¿Qué ubicación")
     _responder(page, "ZM Monterrey")
@@ -223,7 +230,7 @@ def test_municipal_aplica_la_entidad_elegida_aunque_comparta_valor_con_otra(nuev
     """En Municipal varias entidades tienen el mismo valor («Region Norte»): elegir por valor dejaba siempre Baja California."""
     page, errores = nueva_pagina(1440, 900, reales=REALES)
     iniciar_visor(page, base_url)
-    page.click("#nav-monografia")
+    _abrir_cuestionario(page)
     _responder(page, "Municipal")
     _esperar_pregunta(page, "¿Qué ubicación")
     _responder(page, "Coahuila")
@@ -240,3 +247,192 @@ def test_municipal_aplica_la_entidad_elegida_aunque_comparta_valor_con_otra(nuev
     assert "ALCANCE: COAHUILA" in plano and "Coahuila (CVE 05)" in plano and "Municipio: Municipio" in plano
     assert "Sistema para la consulta de información censal (SCINCE)" in plano
     assert _sin_ruido(errores) == [], errores
+
+
+# ------------------------------------------------------------------ v0.4.1: botones sobre el minimapa y monografia directa
+
+# Cuenta las veces que se llama a loadLayer (recargar la escala). En una funcion: un «const» suelto quedaria como global de la pagina.
+CONTAR_CARGAS = "(() => { window.__cargas = 0; const orig = window.loadLayer; window.loadLayer = function () { window.__cargas++; return orig.apply(this, arguments); }; })()"
+ELEGIR = """([sel, texto]) => {
+    const s = document.querySelector(sel);
+    const i = [...s.options].findIndex(o => o.textContent.trim() === texto);
+    if (i < 0) throw new Error('sin opcion ' + texto + ' en ' + sel);
+    s.selectedIndex = i; s.dispatchEvent(new Event('change', { bubbles: true }));
+}"""
+
+
+def _elegir(page, selector, texto):
+    page.evaluate(ELEGIR, [selector, texto])
+
+
+def _vista_nacional_intercambios(page, ubicacion="Jalisco"):
+    """Lo que hace una persona en el panel: ubicacion, tipo de analisis y grupo industrial. Devuelve el grupo elegido."""
+    page.wait_for_function("document.querySelectorAll('#nacional-ubicacion-select option').length > 5", timeout=30000)
+    _elegir(page, "#nacional-ubicacion-select", ubicacion)
+    page.wait_for_function("(() => { const s = document.getElementById('nacional-modo-select'); return !!s && s.offsetParent !== null && s.options.length > 1; })()", timeout=20000)
+    _elegir(page, "#nacional-modo-select", "Intercambios (Flujos Industriales)")
+    page.wait_for_function("""(() => { const c = document.getElementById('filter-buttons-container');
+        return [...c.querySelectorAll('select')].some(s => s.offsetParent !== null && s.options[0] && s.options[0].textContent.includes('Grupo Industrial') && s.options.length > 1); })()""", timeout=30000)
+    grupo = page.evaluate("""(() => { const s = [...document.querySelectorAll('#filter-buttons-container select')].find(x => x.options[0] && x.options[0].textContent.includes('Grupo Industrial'));
+        s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); return s.options[1].textContent.trim(); })()""")
+    page.wait_for_timeout(1500)
+    return grupo
+
+
+def _centros(page, ids):
+    return page.evaluate("""ids => ids.map(id => { const r = document.getElementById(id).getBoundingClientRect();
+        return { id, l: r.left, t: r.top, r: r.right, b: r.bottom, visible: r.width > 0 && r.height > 0 }; })""", ids)
+
+
+def _se_tocan(a, b):
+    return not (a["r"] <= b["l"] or b["r"] <= a["l"] or a["b"] <= b["t"] or b["b"] <= a["t"])
+
+
+@pytest.mark.e2e
+@pytest.mark.parametrize("ancho,alto", [(1440, 900), (1280, 720), (420, 800)])
+def test_los_botones_monografia_e_infografia_estan_sobre_el_minimapa_y_no_en_la_barra(nueva_pagina, base_url, ancho, alto):
+    page, errores = nueva_pagina(ancho, alto, reales=REALES)
+    iniciar_visor(page, base_url)
+    assert page.query_selector("#nav-monografia") is None, "«Monografía» ya no va en la barra horizontal"
+    assert "Monografía" not in [t.strip() for t in page.eval_on_selector_all("#nav-bar .nav-button", "bs => bs.map(b => b.textContent)")]
+    assert page.eval_on_selector("#mapa-btn-monografia", "b => b.textContent.trim()") == "Monografía"
+    assert page.eval_on_selector("#mapa-btn-infografia", "b => b.textContent.trim()") == "Infografía"
+    mono, info, mini = _centros(page, ["mapa-btn-monografia", "mapa-btn-infografia", "minimap-container"])
+    assert mono["visible"] and info["visible"] and mini["visible"]
+    # encima del mapa circular (ni encimados ni lejos) y dentro de la pantalla
+    for b in (mono, info):
+        assert 0 <= mini["t"] - b["b"] <= 24, (b, mini)
+        assert b["l"] >= mini["l"] - 10 and b["r"] <= mini["r"] + 10 and b["l"] >= 0 and b["r"] <= ancho, (b, mini)
+    assert not _se_tocan(mono, info)
+    # tampoco tapan el boton «Datos duros» (que sube junto con las esferas) ni la barra de dibujo
+    toggle = _centros(page, ["modulos-toggle"])[0]
+    if toggle["visible"]:
+        assert not _se_tocan(mono, toggle) and not _se_tocan(info, toggle), (toggle, mono, info)
+    assert not any(_se_tocan(mono, p) or _se_tocan(info, p) for p in page.evaluate(
+        "[...document.querySelectorAll('.leaflet-pm-toolbar')].map(e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }).filter(r => r.r > r.l)"))
+    assert _sin_ruido(errores) == [], errores
+
+
+@pytest.mark.e2e
+def test_sin_ubicacion_el_boton_abre_el_cuestionario_en_la_pregunta_de_ubicacion_sin_recargar_la_escala(nueva_pagina, base_url):
+    page, errores = nueva_pagina(1440, 900, reales=REALES)
+    iniciar_visor(page, base_url)
+    page.wait_for_function("document.querySelectorAll('#nacional-ubicacion-select option').length > 5", timeout=30000)
+    page.evaluate(CONTAR_CARGAS)
+    page.click("#mapa-btn-monografia")
+    page.wait_for_selector(".mono-modal:not([hidden])")
+    assert _pregunta(page) == "¿Qué ubicación geográfica?"
+    assert page.evaluate("window.__cargas") == 0, "no debe recargar la escala que ya esta activa"
+    assert page.eval_on_selector("#mono-atras", "b => !b.disabled")
+    page.click("#mono-atras")                                    # y se puede volver a la pregunta de escala
+    assert _pregunta(page) == "¿De qué escala quieres la monografía?"
+    assert page.evaluate("document.querySelector('.mono-opcion input:checked').closest('label').textContent").startswith("Nacional")
+    # en la escala Global no hay monografia: se abre desde la pregunta de escala
+    page.click("#mono-cancelar")
+    page.evaluate("loadLayer('mundial')")
+    page.wait_for_timeout(1500)
+    page.click("#mapa-btn-monografia")
+    page.wait_for_selector(".mono-modal:not([hidden])")
+    assert _pregunta(page) == "¿De qué escala quieres la monografía?"
+    assert _sin_ruido(errores) == [], errores
+
+
+@pytest.mark.e2e
+def test_con_la_vista_elegida_la_monografia_se_genera_directo_sin_cuestionario_ni_recargar(nueva_pagina, base_url, tmp_path):
+    """Pide v0.4.1: «las monografías pueden generarse en automático sin pasar el manual nuevamente una vez ya está seleccionada la capa»."""
+    page, errores = nueva_pagina(1440, 900, reales=REALES)
+    iniciar_visor(page, base_url)
+    grupo = _vista_nacional_intercambios(page)
+    page.evaluate(CONTAR_CARGAS)
+    antes = page.evaluate("[...document.querySelectorAll('#filter-buttons-container select')].map(s => s.value)")
+    with page.expect_download(timeout=120000) as d:
+        page.click("#mapa-btn-monografia")
+    _, info, texto = _pdf(tmp_path, d.value)
+    plano = " ".join(texto.split())
+    # sin cuestionario y sin tocar el visor
+    assert page.evaluate("(() => { const m = document.querySelector('.mono-modal'); return !m || m.hidden; })()") is True
+    assert page.evaluate("window.__cargas") == 0, "la monografia directa no debe recargar la escala"
+    assert page.evaluate("[...document.querySelectorAll('#filter-buttons-container select')].map(s => s.value)") == antes, "los filtros elegidos deben quedar como estaban"
+    # el PDF trae TODO lo que estaba elegido, incluido el parametro que «Generar con lo elegido» dejaba fuera
+    assert re.search(r"Pages:\s+1\b", info) and "612 x 792" in info
+    assert "ALCANCE: JALISCO" in plano and "Jalisco (CVE 14)" in plano and "Intercambios (Flujos Industriales)" in plano
+    assert f"Grupo Industrial: {grupo}" in plano, (grupo, plano[:600])
+    assert page.evaluate("document.getElementById('mono-toast').textContent").startswith("Monografía generada")
+    assert _sin_ruido(errores) == [], errores
+
+
+@pytest.mark.e2e
+def test_la_monografia_directa_devuelve_el_panel_plegado_a_como_estaba(nueva_pagina, base_url, tmp_path):
+    page, errores = nueva_pagina(1440, 900, reales=REALES)
+    iniciar_visor(page, base_url)
+    _vista_nacional_intercambios(page, "Nuevo León")
+    plegado = "document.getElementById('left-sidebar-container').classList.contains('hidden-panel')"
+    page.click("#sidebar-toggle-tab")                           # la persona pliega el panel para ver mas mapa
+    page.wait_for_timeout(900)
+    assert page.evaluate(plegado) is True
+    with page.expect_download(timeout=120000) as d:
+        page.click("#mapa-btn-monografia")
+    _, info, texto = _pdf(tmp_path, d.value)
+    assert "ALCANCE: NUEVO LEÓN" in " ".join(texto.split())
+    page.wait_for_timeout(1200)
+    assert page.evaluate(plegado) is True, "el panel que abrio la monografia para la captura debe volver a plegarse"
+    # y un panel que la persona ya tenia abierto no se cierra
+    page.click("#sidebar-toggle-tab")
+    page.wait_for_timeout(900)
+    with page.expect_download(timeout=120000):
+        page.click("#mapa-btn-monografia")
+    page.wait_for_timeout(1200)
+    assert page.evaluate(plegado) is False
+    assert _sin_ruido(errores) == [], errores
+
+
+@pytest.mark.e2e
+def test_la_captura_trae_el_marco_normativo_y_el_mapa_con_lo_elegido(nueva_pagina, base_url):
+    """La captura reiniciaba las animaciones con «animation: none» y las tarjetas del «Marco normativo», que nacen con opacidad 0 y la
+    recuperan animando, salian invisibles: el PDF perdia informacion del panel."""
+    pil = pytest.importorskip("PIL.Image")
+    page, errores = nueva_pagina(1440, 900, reales=REALES)
+    iniciar_visor(page, base_url)
+    _vista_nacional_intercambios(page)
+    page.wait_for_function("[...document.querySelectorAll('.legal-card')].some(e => e.getBoundingClientRect().width > 0)", timeout=15000)
+    page.wait_for_timeout(1200)                                 # terminan las animaciones de entrada del panel
+    tarjetas = page.evaluate("[...document.querySelectorAll('.legal-card')].map(e => { const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right, w: r.width, opacidad: getComputedStyle(e).opacity }; }).filter(t => t.w > 0)")
+    assert len(tarjetas) >= 3 and all(t["opacidad"] == "1" for t in tarjetas), tarjetas
+    vivo = pil.open(io.BytesIO(page.screenshot())).convert("RGB")
+    cap = page.evaluate("AppMonografia._capturarPantalla().then(c => c.url)")
+    im = pil.open(io.BytesIO(base64.b64decode(cap.split(",")[1]))).convert("RGB")
+    k = im.width / 1440
+    kv = vivo.width / 1440
+
+    def tinta(img, escala, caja):
+        z = img.crop((int(caja[0] * escala), int(caja[1] * escala), int(caja[2] * escala), int(caja[3] * escala)))
+        b = z.tobytes()
+        return sum(1 for i in range(0, len(b), 3) if max(b[i:i + 3]) > 150) / max(1, len(b) // 3)
+
+    for t in tarjetas:
+        # la barra de navegacion no entra en la captura: sus coordenadas bajan 40 px
+        caja = (t["l"] + 10, t["t"] + 4, t["r"] - 10, t["b"] - 4)
+        caja_cap = (caja[0], caja[1] - 40, caja[2], caja[3] - 40)
+        assert tinta(im, k, caja_cap) > 0.4 * tinta(vivo, kv, caja) > 0, f"la tarjeta {t} sale vacia en la captura"
+    # el mapa: la parte derecha de la pantalla (fuera del panel de 450 px) con sus capas, tan poblada como la pantalla en vivo
+    def color(img, escala):
+        z = img.crop((int(520 * escala), int(80 * escala), int(1250 * escala), int(700 * escala)))
+        b = z.tobytes()
+        return sum(1 for i in range(0, len(b), 3) if max(b[i:i + 3]) - min(b[i:i + 3]) > 60) / max(1, len(b) // 3)
+
+    c_cap, c_vivo = color(im, k), color(vivo, kv)
+    assert c_vivo > 0.0005, "la prueba no tiene capas que comparar"
+    assert c_cap > 0.5 * c_vivo, f"el mapa de la captura trae menos informacion que la pantalla: {c_cap} frente a {c_vivo}"
+    assert _sin_ruido(errores) == [], errores
+
+
+@pytest.mark.e2e
+def test_si_html2canvas_no_llega_de_su_sitio_se_usa_el_respaldo_de_cdnjs(nueva_pagina, base_url):
+    page, errores = nueva_pagina(1280, 800, reales=REALES)
+    page.route("**/html2canvas.hertzen.com/**", lambda r: r.abort())
+    iniciar_visor(page, base_url)
+    assert page.evaluate("typeof html2canvas") == "undefined"
+    cap = page.evaluate("AppMonografia._capturarPantalla().then(c => c && c.url)")
+    assert cap and cap.startswith("data:image/jpeg"), "sin el sitio original, la captura debe salir con el respaldo"
+    assert page.evaluate("typeof html2canvas") == "function"
+    assert [e for e in _sin_ruido(errores) if "hertzen" not in e and "ERR_FAILED" not in e and "net::" not in e] == [], errores

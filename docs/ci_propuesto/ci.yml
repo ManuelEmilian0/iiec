@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Sintaxis de JavaScript
-        run: for f in visor/js/*/*.js visor/js/*/*/*.js; do node --check "$f"; done
+        run: for f in visor/js/*/*.js visor/js/*/*/*.js visor/tableros/*/*.js; do node --check "$f"; done
       - name: Sintaxis de Python
         run: python -m compileall -q tools datos/modelos/codigos db/pruebas tests
       - name: Manifiesto de datos al dia
